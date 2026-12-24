@@ -55,7 +55,7 @@ class DeepLinkService {
         baseKey,
         '/ve',
         '/d',
-        'URL:Halaqa Protocol',
+        'URL:Tajweed AI Protocol',
         '/f',
       ]);
       await Process.run('reg', [

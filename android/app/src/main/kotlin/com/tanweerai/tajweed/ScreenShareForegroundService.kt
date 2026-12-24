@@ -22,7 +22,7 @@ class ScreenShareForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Halaqa")
+            .setContentTitle("Tajweed AI")
             .setContentText("Screen sharing is active")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)

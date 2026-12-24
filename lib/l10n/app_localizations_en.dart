@@ -133,7 +133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSetting => 'Settings';
 
   @override
-  String get appName => 'Halaqa';
+  String get appName => 'Tajweed AI';
 
   @override
   String get appTagline => 'Quran recitation & study companion';

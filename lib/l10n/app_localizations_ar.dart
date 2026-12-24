@@ -133,7 +133,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navSetting => 'الإعدادات';
 
   @override
-  String get appName => 'حلقة';
+  String get appName => 'Tajweed AI';
 
   @override
   String get appTagline => 'رفيقك لتلاوة القرآن الكريم وتدارسه';

@@ -74,7 +74,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("التفاعل محفوظ"),
         "annotationsSavedMessage": MessageLookupByLibrary.simpleMessage(
             "تم حفظ تفاعل المعلم على ملف الـ PDF"),
-        "appName": MessageLookupByLibrary.simpleMessage("حلقة"),
+        "appName": MessageLookupByLibrary.simpleMessage("Tajweed AI"),
         "appTagline": MessageLookupByLibrary.simpleMessage(
             "رفيقك لتلاوة القرآن الكريم وتدارسه"),
         "applyAction": MessageLookupByLibrary.simpleMessage("تطبيق"),

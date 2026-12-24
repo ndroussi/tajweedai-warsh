@@ -60,7 +60,7 @@ class MeetingSessionInfo {
       id: generateShortId(),
       title: (cleanTitle != null && cleanTitle.isNotEmpty)
           ? cleanTitle
-          : 'Halaqa Meeting',
+          : 'Tajweed AI Meeting',
       password: generateShortPassword(),
       isHost: true,
     );
@@ -70,7 +70,7 @@ class MeetingSessionInfo {
   /// `halaqa://m/...`) or raw short code (`HLQ-XXXX-YYYY`).
   static MeetingSessionInfo? tryParseInput(
     String raw, {
-    String fallbackTitle = 'Halaqa Meeting',
+    String fallbackTitle = 'Tajweed AI Meeting',
   }) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;

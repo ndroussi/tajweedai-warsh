@@ -73,7 +73,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Annotations Saved"),
         "annotationsSavedMessage": MessageLookupByLibrary.simpleMessage(
             "Teacher annotations saved to this PDF"),
-        "appName": MessageLookupByLibrary.simpleMessage("Halaqa"),
+        "appName": MessageLookupByLibrary.simpleMessage("Tajweed AI"),
         "appTagline": MessageLookupByLibrary.simpleMessage(
             "Quran recitation & study companion"),
         "applyAction": MessageLookupByLibrary.simpleMessage("Apply"),

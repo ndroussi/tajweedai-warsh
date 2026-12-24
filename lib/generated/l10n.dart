@@ -460,10 +460,10 @@ class S {
     );
   }
 
-  /// `Halaqa`
+  /// `Tajweed AI`
   String get appName {
     return Intl.message(
-      'Halaqa',
+      'Tajweed AI',
       name: 'appName',
       desc: '',
       args: [],

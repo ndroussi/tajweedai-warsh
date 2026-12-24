@@ -1,4 +1,4 @@
-# halaqa
+# Tajweed AI
 
 A Flutter app for Quran reading, recitation checking (tasmee) and live
 teacher-student meetings.

@@ -29,7 +29,7 @@ Future<void> main() async {
     try {
       await JustAudioBackground.init(
         androidNotificationChannelId: 'com.tanweerai.tajweed.channel.audio',
-        androidNotificationChannelName: 'Halaqa Audio Playback',
+        androidNotificationChannelName: 'Tajweed AI Audio Playback',
         androidNotificationOngoing: true,
       );
     } catch (_) {}
@@ -70,7 +70,7 @@ class HalaqaApp extends StatelessWidget {
       builder: (context, theme) {
         return ToastificationWrapper(
           child: MaterialApp.router(
-            title: 'Halaqa',
+            title: 'Tajweed AI',
             debugShowCheckedModeBanner: false,
             scrollBehavior: const _AppScrollBehavior(),
 
