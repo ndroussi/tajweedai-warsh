@@ -48,15 +48,17 @@ class QuranGlassesBottomBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _RecitationButton(
-                        title: S.of(context).recitation,
-                        onPressed: () =>
-                            _startTasmeeFromPage(context, audio),
-                      ),
-                      _GlassDivider(
-                        scheme: scheme,
-                        margin: isCompact ? 6 : 10,
-                      ),
+                      if (QuranTasmeeService.isSupported) ...[
+                        _RecitationButton(
+                          title: S.of(context).recitation,
+                          onPressed: () =>
+                              _startTasmeeFromPage(context, audio),
+                        ),
+                        _GlassDivider(
+                          scheme: scheme,
+                          margin: isCompact ? 6 : 10,
+                        ),
+                      ],
                       _PlayPauseButton(
                         audio: audio,
                         currentPageNumber: currentPageNumber,

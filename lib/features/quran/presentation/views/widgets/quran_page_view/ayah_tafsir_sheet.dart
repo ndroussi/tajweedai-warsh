@@ -303,15 +303,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                                         scheme.primary.withValues(alpha: 0.20),
                                   ),
                                 ),
-                                child: Text(
-                                  getVerse(_surah, _verse),
-                                  textDirection: TextDirection.rtl,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    height: 1.9,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                                child: AyahScanText(surah: _surah, ayah: _verse),
                               ),
                               const SizedBox(height: 12),
 

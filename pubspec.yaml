@@ -56,7 +56,6 @@ flutter:
     - assets/images/
     - assets/images/reciters/
     - assets/audio/
-    - assets/pages/
     - assets/json/tadabour8.json
 
 flutter_intl:

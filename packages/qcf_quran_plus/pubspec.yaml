@@ -42,15 +42,15 @@ flutter:
   assets:
     # The whole-mushaf index (loaded once at startup).
     - assets/data/atlas.json.gz
-    # The verse-by-verse text records.
+    # The verse-by-verse records (Warsh count) with their search text.
     - assets/data/verses.json.gz
-    - assets/data/tajweed.json.gz
-    # One small layout file per mushaf page (line structure), on demand.
-    - assets/data/pages/
-    # The engine's vector page files. Pages 1 and 2 ship here; the rest load
-    # on demand, or the app bundles all 604 with
-    # `dart run qcf_quran_plus:fetch_pages` (see the README).
-    - assets/pages/
+    # Where every verse sits on the page scans.
+    - assets/data/geometry.json.gz
+    # Warsh verse -> Hafs verses, for Hafs-numbered resources (tafsir, ...).
+    - assets/data/hafs_map.json.gz
+    # The 604 pages of the Warsh mushaf (docs/ref/Quran-Warsh-new.pdf), as
+    # ink on a transparent background.
+    - assets/scan/
     # Title ink of the 114 surah names (quran-engine surah-names data).
     - assets/surah_names/
     - assets/surah_banner.png

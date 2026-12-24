@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:halaqa/core/helpers/show_message.dart';
 import 'package:halaqa/features/quran/data/data/translate.dart';
+import 'package:halaqa/features/quran/data/services/ayah_insights_service.dart';
 import 'package:halaqa/features/quran/data/services/quran_voice_search_service.dart';
 import 'package:halaqa/generated/l10n.dart';
 import 'package:halaqa/router/app_router.dart';
@@ -36,6 +37,10 @@ class _QuranSearchViewState extends State<QuranSearchView> {
   final TextEditingController _controller = TextEditingController();
   Timer? _debounce;
   List<_SearchHit> _results = const [];
+
+  /// Voice search matches recitation against the Hafs text model, so it is
+  /// off for the Warsh mushaf.
+  static const bool _voiceSearchEnabled = false;
   bool _isSearching = false;
   String _query = '';
 
@@ -80,13 +85,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
             final s = (raw['sora'] as num?)?.toInt();
             final a = (raw['aya_no'] as num?)?.toInt();
             if (s != null && a != null) {
-              hits.add(
-                _SearchHit(
-                  surah: s,
-                  ayah: a,
-                  text: getVerse(s, a, verseEndSymbol: true),
-                ),
-              );
+              hits.add(_SearchHit(surah: s, ayah: a, text: ''));
             }
           }
         }
@@ -105,10 +104,15 @@ class _QuranSearchViewState extends State<QuranSearchView> {
           if (item is Map) {
             final text = item['text']?.toString() ?? '';
             if (text.toLowerCase().contains(qLower)) {
+              // The translation is numbered by the Hafs count.
+              final ayah = AyahInsightsService.instance
+                  .warshVersesOfHafs(s, i + 1)
+                  .first;
+              if (hits.any((h) => h.surah == s && h.ayah == ayah)) continue;
               hits.add(
                 _SearchHit(
                   surah: s,
-                  ayah: i + 1,
+                  ayah: ayah,
                   text: text,
                   isTranslation: true,
                 ),
@@ -201,20 +205,21 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                                 _onQueryChanged('');
                               },
                             ),
-                          IconButton(
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
+                          if (_voiceSearchEnabled)
+                            IconButton(
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              padding: EdgeInsets.zero,
+                              tooltip: l10n.voiceSearchAction,
+                              icon: Icon(
+                                Icons.mic_rounded,
+                                size: 20,
+                                color: scheme.primary,
+                              ),
+                              onPressed: _openVoiceSearch,
                             ),
-                            padding: EdgeInsets.zero,
-                            tooltip: l10n.voiceSearchAction,
-                            icon: Icon(
-                              Icons.mic_rounded,
-                              size: 20,
-                              color: scheme.primary,
-                            ),
-                            onPressed: _openVoiceSearch,
-                          ),
                         ],
                       ),
                       border: InputBorder.none,
@@ -264,7 +269,9 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                                   children: [
                                     InkWell(
                                       borderRadius: BorderRadius.circular(48),
-                                      onTap: _openVoiceSearch,
+                                      onTap: _voiceSearchEnabled
+                                          ? _openVoiceSearch
+                                          : null,
                                       child: Container(
                                         padding: const EdgeInsets.all(18),
                                         decoration: BoxDecoration(
@@ -274,7 +281,9 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
-                                          Icons.mic_rounded,
+                                          _voiceSearchEnabled
+                                              ? Icons.mic_rounded
+                                              : Icons.search_rounded,
                                           size: 40,
                                           color: scheme.primary,
                                         ),
@@ -390,14 +399,19 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                                       ],
                                     ),
                                     const SizedBox(height: 10),
-                                    Text(
-                                      hit.text,
-                                      textDirection: hit.isTranslation
-                                          ? TextDirection.ltr
-                                          : TextDirection.rtl,
-                                      style: theme.textTheme.titleMedium
-                                          ?.copyWith(height: 1.7),
-                                    ),
+                                    if (hit.isTranslation)
+                                      Text(
+                                        hit.text,
+                                        textDirection: TextDirection.ltr,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(height: 1.7),
+                                      )
+                                    else
+                                      AyahScanText(
+                                        surah: hit.surah,
+                                        ayah: hit.ayah,
+                                        maxLines: 3,
+                                      ),
                                   ],
                                 ),
                               ),

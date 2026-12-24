@@ -273,26 +273,28 @@ class _QuranPageContentState extends State<_QuranPageContent> {
               initialStartAyah: verse,
             );
           },
-          onTasmee: () async {
-            final config = await TasmeeConfigDialog.show(
-              context,
-              currentPageNumber: page,
-              initialStartSurah: surah,
-              initialStartAyah: verse,
-            );
-            if (config == null) return;
-            if (_audio.hasActiveSession) {
-              await _audio.stop();
-            }
-            await _tasmee.startTasmee(
-              startSurah: config.startSurah,
-              startAyah: config.startAyah,
-              endSurah: config.endSurah,
-              endAyah: config.endAyah,
-              hideWords: config.hideWords,
-              tajweedCheck: config.tajweedCheck,
-            );
-          },
+          onTasmee: !QuranTasmeeService.isSupported
+              ? null
+              : () async {
+                  final config = await TasmeeConfigDialog.show(
+                    context,
+                    currentPageNumber: page,
+                    initialStartSurah: surah,
+                    initialStartAyah: verse,
+                  );
+                  if (config == null) return;
+                  if (_audio.hasActiveSession) {
+                    await _audio.stop();
+                  }
+                  await _tasmee.startTasmee(
+                    startSurah: config.startSurah,
+                    startAyah: config.startAyah,
+                    endSurah: config.endSurah,
+                    endAyah: config.endAyah,
+                    hideWords: config.hideWords,
+                    tajweedCheck: config.tajweedCheck,
+                  );
+                },
           onTafsir: () {
             AyahTafsirSheet.show(
               context,
@@ -308,8 +310,10 @@ class _QuranPageContentState extends State<_QuranPageContent> {
             );
           },
           onCopy: () async {
+            // The verse is shown from the scan; there is no Warsh text to
+            // copy yet, so the reference is copied.
             final text =
-                '${getVerse(surah, verse)} (${getSurahNameArabic(surah)}: $verse)';
+                '${getSurahNameArabic(surah)}: $verse — مصحف ورش عن نافع';
             await Clipboard.setData(ClipboardData(text: text));
 
             ShowMessage.success(S.of(context).copyAyah);
@@ -371,6 +375,11 @@ class _QuranPageContentState extends State<_QuranPageContent> {
                     context.read<QuranCubit>().saveQuranLastPage(page - 1);
                   },
                   onLongPress: handleLongPress,
+                  onEmptyTap: () {
+                    setState(() {
+                      isShowBottomBar = !isShowBottomBar;
+                    });
+                  },
                   onWordTap: (surah, verse, wordIndex, word) {
                     final mistake = _tasmee.getEvaluatedWordError(
                       surah,

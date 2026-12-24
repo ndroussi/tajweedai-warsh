@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
@@ -12,11 +11,6 @@ import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 Future<Uint8List> diskAssetReader(String path) {
   return File(path).readAsBytes();
 }
-
-Map<String, dynamic> decodeGzJson(String path) => jsonDecode(
-      utf8.decode(
-          const GZipDecoder().decodeBytes(File(path).readAsBytesSync())),
-    ) as Map<String, dynamic>;
 
 void main() {
   setUpAll(() async {
@@ -61,7 +55,11 @@ void main() {
       expect(getSurahName(1), 'Al Fatiha');
       expect(getSurahNameEnglish(1), 'The Opening');
       expect(getPlaceOfRevelation(2), 'Madinah');
-      expect(getVerseCount(2), 286);
+      // Warsh: 285 verses (Hafs 2:1 is not counted, Hafs 2:200-201 is
+      // one verse and Hafs 2:255 is two).
+      expect(getVerseCount(2), 285);
+      expect(getVerseCount(1), 7);
+      expect(getVerseCount(4), 175);
     });
 
     test('page lookups', () {
@@ -89,16 +87,18 @@ void main() {
     });
   });
 
-  group('verse helpers', () {
+  group('verse helpers (Warsh numbering)', () {
     test('getVerse', () {
-      expect(normalizeArabicText(getVerse(1, 2)), contains('الحمد'));
+      // The basmalah is not a numbered verse of Al-Fatihah in Warsh.
+      expect(normalizeArabicText(getVerse(1, 1)), contains('الحمد'));
+      expect(normalizeArabicText(getVerse(1, 2)), contains('الرحمن'));
       expect(
-        normalizeArabicText(getVerse(2, 255)),
-        contains('الحي القيوم'),
+        normalizeArabicText(getVerse(2, 254)),
+        contains(normalizeArabicText('لا تأخذه سنة')),
       );
       expect(
-        getVerse(2, 255, verseEndSymbol: true),
-        contains('۝٢٥٥'),
+        getVerse(2, 254, verseEndSymbol: true),
+        contains('۝٢٥٤'),
       );
     });
 
@@ -107,73 +107,92 @@ void main() {
       expect(getVerseEndSymbol(255, arabicNumeral: false), '۝255');
     });
 
-    test('qcf glyphs', () {
-      final glyph = getAyaNoQCF(2, 255);
-      expect(glyph.length, 1);
-      // The cached lookup returns the same value.
-      expect(getAyaNoQCF(2, 255), glyph);
-      expect(getAyaNoQCFLite(2, 255), isNotEmpty);
+    test('sajdas are flagged on their Warsh verses', () {
+      final repository = QuranRepository.instance;
+      expect(repository.verseAt(7, 206).sajda, isTrue);
+      expect(repository.verseAt(38, 23).sajda, isTrue);
+      expect(repository.verseAt(41, 37).sajda, isTrue);
+      expect(repository.verseAt(41, 38).sajda, isFalse);
     });
   });
 
-  group('page files (loaded on demand)', () {
-    test('page 1 builds its tables', () async {
-      final data = await QuranRepository.instance.pageAt(1);
-      expect(data.page.pageNumber, 1);
-      expect(data.page.numberOfNewSurahs, 1);
-      expect(data.page.ayahs.length, 7);
-      expect(data.page.lines, isNotEmpty);
-      expect(data.wordOffsets, isNotEmpty);
-      expect(data.parsedLines, isNotEmpty);
-      expect(data.parsedLines[0]!.first.words, isNotEmpty);
-    });
-
-    test('page 42 carries ayat al-kursi and continuous word indices', () async {
-      final data = await QuranRepository.instance.pageAt(42);
-      final offsets = data.wordOffsets;
-      // Ayah 2:255 spans several lines of page 42; the running word offset
-      // of its later segments is above zero.
-      var sawContinuation = false;
-      for (final line in offsets.values) {
-        final offset = line['2-255'];
-        if (offset != null && offset > 0) sawContinuation = true;
-      }
-      expect(sawContinuation, isTrue);
-    });
-
-    test('page tables are cached and bounded', () async {
+  group('Hafs verse map', () {
+    test('maps Warsh verses to the Hafs verses that hold their text', () {
       final repository = QuranRepository.instance;
-      final first = await repository.pageAt(100);
-      expect(identical(await repository.pageAt(100), first), isTrue);
-
-      for (var p = 200; p < 200 + QuranRepository.maxCachedPages + 10; p++) {
-        await repository.pageAt(p);
-      }
-      expect(repository.cachedPageCount,
-          lessThanOrEqualTo(QuranRepository.maxCachedPages + 5));
+      expect(repository.hafsVersesOf(1, 1), [2]);
+      expect(repository.hafsVersesOf(1, 7), [7]);
+      expect(repository.hafsVersesOf(2, 1), [1, 2]);
+      expect(repository.hafsVersesOf(2, 253), [255]);
+      expect(repository.hafsVersesOf(2, 254), [255]);
+      expect(repository.hafsVersesOf(2, 255), [256]);
+      expect(repository.hafsVersesOf(2, 285), [286]);
     });
 
-    test('every page file decodes and builds non-empty lines', () {
+    test('every Warsh verse maps to existing Hafs verses', () {
+      final repository = QuranRepository.instance;
+      for (var s = 1; s <= totalSurahCount; s++) {
+        for (var a = 1; a <= getVerseCount(s); a++) {
+          final hafs = repository.hafsVersesOf(s, a);
+          expect(hafs, isNotEmpty, reason: '$s:$a');
+          for (final h in hafs) {
+            expect(h, inInclusiveRange(1, 286), reason: '$s:$a');
+          }
+        }
+      }
+    });
+  });
+
+  group('scan pages', () {
+    test('every page has a scan file and geometry', () {
       final repository = QuranRepository.instance;
       for (var p = 1; p <= totalPagesCount; p++) {
-        final layout = decodeGzJson(QuranRepository.pageAsset(p));
-        final data = buildQuranPageData(
-          pageNumber: p,
-          layout: layout,
-          verseLookup: repository.verseAt,
-          glyphLookup: (s, a) => getAyaNoQCF(s, a),
-        );
-        expect(data.page.lines, isNotEmpty, reason: 'page $p');
+        expect(File(scanPageAsset(p)).existsSync(), isTrue, reason: 'page $p');
+        final g = repository.geometryOf(p);
+        expect(g.verses, isNotEmpty, reason: 'page $p');
+        expect(g.rows, isNotEmpty, reason: 'page $p');
       }
     });
 
-    test('surah headers are found where surahs start', () async {
-      final page2 = await QuranRepository.instance.pageAt(2);
-      expect(page2.headerLineIndices, isNotEmpty);
-      final page604 = await QuranRepository.instance.pageAt(604);
-      // Surahs 112, 113 and 114 all start on the last page.
-      expect(page604.page.numberOfNewSurahs, 3);
-      expect(page604.headerLineIndices.length, 3);
+    test('every verse has at least one segment on the scans', () {
+      final repository = QuranRepository.instance;
+      var segments = 0;
+      for (var s = 1; s <= totalSurahCount; s++) {
+        for (var a = 1; a <= getVerseCount(s); a++) {
+          final pages = repository.scanPagesOf(s, a);
+          expect(pages, isNotEmpty, reason: '$s:$a');
+          expect(pages.first, getPageNumber(s, a), reason: '$s:$a');
+          for (final p in pages) {
+            segments += repository.geometryOf(p).segmentsOf(s, a).length;
+          }
+        }
+      }
+      expect(segments, greaterThanOrEqualTo(totalVerseCount));
+    });
+
+    test('page 1 holds the seven verses of Al-Fatihah', () {
+      final g = QuranRepository.instance.geometryOf(1);
+      expect([for (final v in g.verses) '${v.surah}:${v.ayah}'],
+          ['1:1', '1:2', '1:3', '1:4', '1:5', '1:6', '1:7']);
+    });
+
+    test('a verse can run on over a page break', () {
+      expect(QuranRepository.instance.scanPagesOf(20, 86), [317, 318]);
+    });
+
+    test('a tap inside a verse segment finds that verse', () {
+      final g = QuranRepository.instance.geometryOf(1);
+      final segment = g.segmentsOf(1, 4).first;
+      final rect = g.segmentRect(segment);
+      final hit = g.verseAt(rect.center);
+      expect(hit, isNotNull);
+      expect('${hit!.surah}:${hit.ayah}', '1:4');
+    });
+
+    test('page 604 holds the last three surahs', () {
+      final g = QuranRepository.instance.geometryOf(604);
+      expect(g.verses.first.surah, 112);
+      expect(g.verses.last.surah, 114);
+      expect(g.verses.last.ayah, 6);
     });
   });
 
@@ -222,12 +241,21 @@ void main() {
       expect(normalise('ٱلرَّحْمَٰنِ'), contains('رحمن'));
     });
 
-    test('searchWords finds ayat al-kursi', () {
-      final results = searchWords('الحي القيوم');
+    test('searchWords finds ayat al-kursi by its Warsh numbers', () {
+      final results = searchWords('لا تأخذه سنة ولا نوم');
       expect(results['occurences'], greaterThan(0));
       final first = (results['result'] as List).first as Map;
       expect(first['sora'], 2);
-      expect(first['aya_no'], 255);
+      expect(first['aya_no'], 254);
+    });
+
+    test('a phrase across an estimated split is still found', () {
+      // Warsh ends 2:253 at الحي القيوم, inside the Hafs verse 2:255.
+      final hits = (searchWords('الحي القيوم', limit: 50)['result'] as List)
+          .cast<Map>()
+          .map((h) => '${h['sora']}:${h['aya_no']}')
+          .toSet();
+      expect(hits, contains('2:253'));
     });
 
     test('searchWords handles spaces and limit', () {

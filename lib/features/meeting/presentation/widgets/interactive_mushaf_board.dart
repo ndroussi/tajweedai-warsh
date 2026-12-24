@@ -222,17 +222,6 @@ class _InteractiveMushafBoardState extends State<InteractiveMushafBoard> {
                       ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      tooltip: l10n.tajweedCheckEnabled,
-                      onPressed: () => setState(() => _isTajweed = !_isTajweed),
-                      icon: Icon(
-                        Icons.palette_outlined,
-                        size: 19,
-                        color:
-                            _isTajweed ? scheme.primary : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
                       tooltip: l10n.fullscreenAction,
                       onPressed: widget.feature.toggleMushafFullScreen,
                       icon: Icon(

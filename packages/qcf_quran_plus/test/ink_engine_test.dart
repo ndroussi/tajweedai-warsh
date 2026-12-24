@@ -10,9 +10,6 @@ Uint8List fixture(int page) =>
     File('test/fixtures/pages/${page.toString().padLeft(3, '0')}.qvp')
         .readAsBytesSync();
 
-final RegExp _digitsOnly =
-    RegExp('^[\\d٠-٩۩۞ۤ\\u06D6-\\u06DC\\u06DE\\u06E4\\u06E9]+\$');
-
 void main() {
   setUpAll(() async {
     QuranRepository.instance.debugAssetReader =
@@ -69,61 +66,8 @@ void main() {
           () => decodeQvpPage(truncated), throwsA(isA<QvpFormatException>()));
     });
 
-    test('word numbers line up with the verse records on bundled pages', () {
-      final repo = QuranRepository.instance;
-      for (final n in [1, 2, 42, 77, 604]) {
-        final p = decodeQvpPage(fixture(n));
-        final maxWord = <String, int>{};
-        for (final w in p.words) {
-          final k = '${w.surah}:${w.ayah}';
-          if ((maxWord[k] ?? 0) < w.word) maxWord[k] = w.word;
-        }
-        for (final e in maxWord.entries) {
-          final parts = e.key.split(':').map(int.parse).toList();
-          final text =
-              repo.verseAt(parts[0], parts[1]).ayah.replaceAll('\n', ' ');
-          final logical = text
-              .split(RegExp(r'\s+'))
-              .where((w) => w.isNotEmpty && !_digitsOnly.hasMatch(w))
-              .length;
-          // An ayah that continues on the next page shows fewer words here.
-          expect(e.value, lessThanOrEqualTo(logical), reason: e.key);
-        }
-      }
-    });
-
-    final dir = Platform.environment['QVP_DIR'];
-    test('all 604 page files decode and map to verse records',
-        skip: dir == null
-            ? 'set QVP_DIR to a folder with the 604 files'
-            : false, () {
-      final repo = QuranRepository.instance;
-      final seen = <String, int>{};
-      for (var n = 1; n <= 604; n++) {
-        final p = decodeQvpPage(
-            File('$dir/${n.toString().padLeft(3, '0')}.qvp').readAsBytesSync());
-        expect(p.number, n);
-        for (final w in p.words) {
-          final k = '${w.surah}:${w.ayah}';
-          if ((seen[k] ?? 0) < w.word) seen[k] = w.word;
-        }
-      }
-      expect(seen.length, totalVerseCount);
-      var mismatched = 0;
-      for (final e in seen.entries) {
-        final parts = e.key.split(':').map(int.parse).toList();
-        final logical = repo
-            .verseAt(parts[0], parts[1])
-            .ayah
-            .replaceAll('\n', ' ')
-            .split(RegExp(r'\s+'))
-            .where((w) => w.isNotEmpty && !_digitsOnly.hasMatch(w))
-            .length;
-        if (logical != e.value) mismatched++;
-      }
-      // One ayah (15:7) is split differently in the two datasets.
-      expect(mismatched, lessThanOrEqualTo(1));
-    });
+    // The checks of these Hafs page files against the verse records are
+    // gone: the verse records are the Warsh ones (see warsh_data_test.dart).
   });
 
   group('ink layout', () {

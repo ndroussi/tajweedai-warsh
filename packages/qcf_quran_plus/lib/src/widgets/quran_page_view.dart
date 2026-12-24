@@ -18,10 +18,12 @@ import '../services/quran_repository.dart';
 import '../utils/quran_text_styles.dart';
 import 'basmallah_widget.dart';
 import 'quran_line.dart';
+import 'scan_page.dart';
 import 'surah_header_widget.dart';
 
 /// Renders the mushaf as a swipeable sequence of pages, in a single-page or
-/// side-by-side two-page layout.
+/// side-by-side two-page layout. Each page is the scan of the Warsh mushaf
+/// ([ScanPage]).
 ///
 /// Features:
 /// * Per-verse highlights via [highlights], per-word highlights via
@@ -59,6 +61,9 @@ class QuranPageView extends StatefulWidget {
 
   /// Called when a verse is tapped: `(surah, verse)`.
   final void Function(int surah, int verse)? onVerseTap;
+
+  /// Called when the page is tapped away from any verse.
+  final VoidCallback? onEmptyTap;
 
   /// Called when a verse is long-pressed: `(surah, verse, details)`.
   final void Function(int surah, int verse, LongPressStartDetails details)?
@@ -142,6 +147,7 @@ class QuranPageView extends StatefulWidget {
     this.wordHighlights = const [],
     this.onWordTap,
     this.onVerseTap,
+    this.onEmptyTap,
     this.onLongPress,
     this.quranPagesCount = 604,
     this.topBar,
@@ -169,13 +175,6 @@ class QuranPageView extends StatefulWidget {
 }
 
 class _QuranPageViewState extends State<QuranPageView> {
-  final MemoizedWordHighlightIndex _wordHighlightIndexer =
-      MemoizedWordHighlightIndex();
-  final MemoizedBookmarkIndex _bookmarkIndexer = MemoizedBookmarkIndex();
-
-  late WordHighlightIndex _wordHighlightIndex;
-  late BookmarkIndex _bookmarkIndex;
-
   /// The layered style stack the highlights resolve through.
   final StyleEngine _styleEngine = StyleEngine();
 
@@ -214,8 +213,6 @@ class _QuranPageViewState extends State<QuranPageView> {
     widget.pageController.addListener(_syncExternalToInternal);
     _twoPageController.addListener(_syncInternalToExternal);
 
-    _wordHighlightIndex = _wordHighlightIndexer.refresh(widget.wordHighlights);
-    _bookmarkIndex = _bookmarkIndexer.refresh(widget.highlights);
     _refreshStyleRules();
   }
 
@@ -231,13 +228,9 @@ class _QuranPageViewState extends State<QuranPageView> {
     }
 
     if (!identical(oldWidget.wordHighlights, widget.wordHighlights)) {
-      _wordHighlightIndex = _wordHighlightIndexer.refresh(
-        widget.wordHighlights,
-      );
       _refreshStyleRules();
     }
     if (!identical(oldWidget.highlights, widget.highlights)) {
-      _bookmarkIndex = _bookmarkIndexer.refresh(widget.highlights);
       _refreshStyleRules();
     }
   }
@@ -448,31 +441,31 @@ class _QuranPageViewState extends State<QuranPageView> {
 
   Widget _buildPage(int index, {required bool forceFitConstraints}) {
     final pageNumber = index + 1;
-    return AsyncQuranPageSlot(
-      key: ValueKey('page_slot_$pageNumber'),
+    // Word highlights have no word geometry on a scan: they light up their
+    // whole verse instead.
+    final highlights = <HighlightVerse>[
+      ...widget.highlights,
+      for (final w in widget.wordHighlights)
+        if (w.backgroundColor != null)
+          HighlightVerse(
+            surah: w.surah,
+            verseNumber: w.verseNumber,
+            page: pageNumber,
+            color: w.backgroundColor!,
+          ),
+    ];
+    return ScanPage(
+      key: ValueKey('scan_page_$pageNumber'),
       pageNumber: pageNumber,
-      builder: (context, data) => QuranSinglePageWidget(
-        key: ValueKey('page_content_$pageNumber'),
-        isTajweed: widget.isTajweed,
-        page: data.page,
-        pageIndex: pageNumber,
-        wordHighlightIndex: _wordHighlightIndex,
-        bookmarkIndex: _bookmarkIndex,
-        styleEngine: _styleEngine,
-        onWordTap: widget.onWordTap,
-        onVerseTap: widget.onVerseTap,
-        onLongPress: widget.onLongPress,
-        surahHeaderBuilder: widget.surahHeaderBuilder,
-        basmallahBuilder: widget.basmallahBuilder,
-        pageHeaderBuilder: widget.pageHeaderBuilder,
-        ayahStyle: widget.ayahStyle,
-        isDark: widget.isDarkMode,
-        pageController: widget.pageController,
-        lineOffsets: data.wordOffsets,
-        parsedLines: data.parsedLines,
-        forceFitConstraints: forceFitConstraints,
-        deferWhile: widget.deferNewPages ? _isScrolling : null,
-      ),
+      highlights: highlights,
+      isDark: widget.isDarkMode,
+      onVerseTap: widget.onVerseTap ??
+          (widget.onWordTap == null
+              ? null
+              : (s, a) => widget.onWordTap!(s, a, 0, '')),
+      onLongPress: widget.onLongPress,
+      onEmptyTap: widget.onEmptyTap,
+      header: widget.pageHeaderBuilder?.call(context, pageNumber),
     );
   }
 

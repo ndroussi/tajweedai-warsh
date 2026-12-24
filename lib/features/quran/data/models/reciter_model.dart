@@ -1,6 +1,9 @@
 /// Model representing a Quran reciter in the Talqeen-style audio system.
 class ReciterModel {
   final String id;
+
+  /// Name of the portrait under assets/images/reciters/ (defaults to [id]).
+  final String imageId;
   final String nameAr;
   final String nameEn;
   final String rewayaAr;
@@ -13,6 +16,7 @@ class ReciterModel {
 
   const ReciterModel({
     required this.id,
+    String? imageId,
     required this.nameAr,
     required this.nameEn,
     required this.rewayaAr,
@@ -22,11 +26,12 @@ class ReciterModel {
     this.audioUrlBitRate32,
     this.audioUrlBitRate64,
     this.audioUrlBitRate128,
-  });
+  }) : imageId = imageId ?? id;
 
   factory ReciterModel.fromMap(Map<String, dynamic> map) {
     return ReciterModel(
       id: map['id']?.toString() ?? '0',
+      imageId: map['image_id']?.toString(),
       nameAr: map['name_ar']?.toString() ?? '',
       nameEn: map['name_en']?.toString() ?? '',
       rewayaAr: map['rewaya_ar']?.toString() ?? '',
@@ -40,7 +45,7 @@ class ReciterModel {
   }
 
   /// Local asset path for the reciter's portrait image.
-  String get imageAsset => 'assets/images/reciters/$id.jpg';
+  String get imageAsset => 'assets/images/reciters/$imageId.jpg';
 
   /// Returns localized reciter display name.
   String localizedName(bool isArabic) => isArabic ? nameAr : nameEn;

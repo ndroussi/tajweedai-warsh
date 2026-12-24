@@ -134,6 +134,11 @@ class QuranTasmeeService extends ChangeNotifier {
     return report;
   }
 
+  /// Recitation checking scores the recitation against the Hafs text and
+  /// its tajweed model. The mushaf is now the Warsh reading, which that
+  /// model does not cover, so the feature stays off until it does.
+  static const bool isSupported = false;
+
   Future<void> startTasmee({
     required int startSurah,
     required int startAyah,
@@ -142,6 +147,11 @@ class QuranTasmeeService extends ChangeNotifier {
     bool hideWords = false,
     bool tajweedCheck = false,
   }) async {
+    if (!isSupported) {
+      _errorMessage = 'التسميع غير متاح لرواية ورش حاليًا — Recitation checking is not available for the Warsh reading yet.';
+      notifyListeners();
+      return;
+    }
     if (isActive) {
       await stopTasmee(emitReport: false);
     }

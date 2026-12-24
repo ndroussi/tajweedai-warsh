@@ -89,14 +89,11 @@ class QuarterIndexCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        getVerse(quarter.surah, quarter.ayah),
+                      AyahScanText(
+                        surah: quarter.surah,
+                        ayah: quarter.ayah,
+                        lineHeight: 24,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.rtl,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
                       ),
                     ],
                   ),

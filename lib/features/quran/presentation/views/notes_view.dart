@@ -269,12 +269,11 @@ class _NotesViewState extends State<NotesView> {
                       color: noteColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
-                      getVerse(note.surah, note.verse),
+                    child: AyahScanText(
+                      surah: note.surah,
+                      ayah: note.verse,
+                      lineHeight: 28,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textDirection: TextDirection.rtl,
-                      style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
                     ),
                   ),
                   if (note.note.trim().isNotEmpty) ...[

@@ -55,7 +55,7 @@ extension StringExtensions on String {
 
 /// A single ayah with its location, text variants and rendering hints.
 class Ayah {
-  /// Unique id within the whole dataset (1-6236).
+  /// Unique id within the whole dataset (1-6214, Warsh count).
   final int id;
 
   /// The Juz number (1-30).
@@ -180,7 +180,8 @@ class Ayah {
       ayahText: json['aya_text_emlaey']?.toString() ?? '',
       othmanicAyah: pad(json['aya_text_othmanic']?.toString()),
       qcfData: pad(json['qcfData']?.toString()),
-      sajda: (json['aya_text']?.toString() ?? '').contains('۩'),
+      sajda: json['sajda'] == true ||
+          (json['aya_text']?.toString() ?? '').contains('۩'),
       centered: json['centered'] == true,
     );
   }

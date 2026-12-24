@@ -184,13 +184,14 @@ class AyahActionsDialog extends StatelessWidget {
                             compact: isPhone,
                             onTap: () => _handleAction(context, onPlayAudio),
                           ),
-                          _ActionTile(
-                            icon: Icons.mic_none_rounded,
-                            accentColor: scheme.primary,
-                            title: s.recitation,
-                            compact: isPhone,
-                            onTap: () => _handleAction(context, onTasmee),
-                          ),
+                          if (onTasmee != null)
+                            _ActionTile(
+                              icon: Icons.mic_none_rounded,
+                              accentColor: scheme.primary,
+                              title: s.recitation,
+                              compact: isPhone,
+                              onTap: () => _handleAction(context, onTasmee),
+                            ),
                           _ActionTile(
                             icon: Icons.menu_book_outlined,
                             accentColor: scheme.secondary,

@@ -20,8 +20,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await HiveHelper.init();
-  await QcfQuranPlus.init();
-  PageInkStore.instance.allowNetwork = false;
+  // The mushaf pages are the bundled Warsh scans: no vector pages to warm.
+  await QcfQuranPlus.init(loadFonts: false);
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
     JustAudioMediaKit.ensureInitialized();
   } else if (!kIsWeb &&

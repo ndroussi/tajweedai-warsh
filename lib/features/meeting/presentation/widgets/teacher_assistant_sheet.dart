@@ -933,7 +933,9 @@ class _TeacherRecitationBoardState extends State<TeacherRecitationBoard> {
                                     vertical: 8,
                                   ),
                                 ),
-                                onPressed: _startTasmee,
+                                onPressed: QuranTasmeeService.isSupported
+                                    ? _startTasmee
+                                    : null,
                                 icon: const Icon(Icons.mic_rounded, size: 17),
                                 label: Text(l10n.startTasmeeNow),
                               )
@@ -955,7 +957,9 @@ class _TeacherRecitationBoardState extends State<TeacherRecitationBoard> {
                                     vertical: 8,
                                   ),
                                 ),
-                                onPressed: _startTasmee,
+                                onPressed: QuranTasmeeService.isSupported
+                                    ? _startTasmee
+                                    : null,
                                 icon: const Icon(Icons.mic_rounded, size: 17),
                                 label: Text(l10n.startTasmeeNow),
                               ),

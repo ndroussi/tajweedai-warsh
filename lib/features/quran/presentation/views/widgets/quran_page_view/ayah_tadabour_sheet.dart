@@ -469,17 +469,19 @@ class _TadabourItemWidget extends StatelessWidget {
                       const Spacer(),
                     ],
                   ),
-                  if (item.ayahName != null && item.ayahName!.isNotEmpty) ...[
+                  // The verses as printed in the Warsh mushaf (at most three).
+                  if (item.startAya != null) ...[
                     const SizedBox(height: 18),
-                    SelectableText(
-                      item.ayahName!,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.85,
+                    for (
+                      var v = item.startAya!;
+                      v <= (item.endAya ?? item.startAya!) &&
+                          v < item.startAya! + 3;
+                      v++
+                    )
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: AyahScanText(surah: surahNum, ayah: v),
                       ),
-                    ),
                   ],
                   const SizedBox(height: 18),
                   Row(

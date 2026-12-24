@@ -160,16 +160,11 @@ class _AyahNoteDialogState extends State<AyahNoteDialog> {
                           color: Color(_selectedColor).withValues(alpha: 0.25),
                         ),
                       ),
-                      child: Text(
-                        getVerse(widget.surah, widget.verse),
+                      child: AyahScanText(
+                        surah: widget.surah,
+                        ayah: widget.verse,
+                        lineHeight: 30,
                         maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          height: 1.7,
-                          fontWeight: FontWeight.w600,
-                        ),
                       ),
                     ),
                     const SizedBox(height: 14),

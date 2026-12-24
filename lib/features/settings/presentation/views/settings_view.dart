@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:halaqa/core/helpers/local_storage_helper.dart';
 import 'package:halaqa/features/quran/data/models/reciter_model.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_download_service.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_player.dart';
@@ -176,20 +175,6 @@ class _QuranAndAudioSectionCard extends StatefulWidget {
 }
 
 class _QuranAndAudioSectionCardState extends State<_QuranAndAudioSectionCard> {
-  bool _isTajweed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadTajweed();
-  }
-
-  Future<void> _loadTajweed() async {
-    final saved = await LocalStorageHelper.getIsTajweedMode();
-    if (!mounted) return;
-    setState(() => _isTajweed = saved ?? false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -226,58 +211,8 @@ class _QuranAndAudioSectionCardState extends State<_QuranAndAudioSectionCard> {
           icon: Icons.auto_stories_outlined,
           title: s.mushafAndAudioSection,
           children: [
-            // Tajweed toggle
-            Container(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: SwitchListTile(
-                dense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 0,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                secondary: Container(
-                  width: 36,
-                  height: 36,
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: SvgPicture.asset(
-                    AppAssets.tajweedPaletteSvg,
-                    colorFilter: ColorFilter.mode(
-                      scheme.primary,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  s.tajweedColoringTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                subtitle: Text(
-                  s.tajweedColoringSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                value: _isTajweed,
-                onChanged: (value) async {
-                  setState(() => _isTajweed = value);
-                  await LocalStorageHelper.saveIsTajweedMode(value);
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
+            // No tajweed toggle: the Warsh pages are scans, printed with their
+            // tajweed colours.
 
             // Default Reciter selector
             Container(

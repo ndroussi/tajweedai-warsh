@@ -37,6 +37,7 @@ import 'src/utils/qcf_font_loader.dart';
 // Widgets
 // ---------------------------------------------------------------------------
 export 'src/widgets/quran_page_view.dart';
+export 'src/widgets/scan_page.dart';
 export 'src/widgets/quran_surah_list_view.dart';
 export 'src/widgets/surah_header_widget.dart';
 export 'src/widgets/basmallah_widget.dart';
@@ -73,6 +74,7 @@ export 'src/services/page_ink_store.dart';
 // Services & utilities
 // ---------------------------------------------------------------------------
 export 'src/services/quran_repository.dart';
+export 'src/services/scan_geometry.dart';
 export 'src/utils/quran_text_styles.dart';
 
 // Tajweed (ported from qcf_quran_lite)
@@ -105,7 +107,7 @@ const int totalJuzCount = 30;
 const int totalSurahCount = 114;
 
 /// Total number of ayahs.
-const int totalVerseCount = 6236;
+const int totalVerseCount = 6214;
 
 // ---------------------------------------------------------------------------
 // Raw data access (populated by [QuranRepository.ensureLoaded] /

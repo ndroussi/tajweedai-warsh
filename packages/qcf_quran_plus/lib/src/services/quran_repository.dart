@@ -10,6 +10,7 @@ import '../engine/tajweed_ink.dart';
 import '../engine/atlas.dart';
 import '../engine/page_model.dart';
 import '../models/ayah.dart';
+import 'scan_geometry.dart';
 
 /// Reads the bytes of a bundled data asset.
 typedef DataAssetReader = Future<Uint8List> Function(String path);
@@ -57,6 +58,12 @@ class QuranRepository {
 
   static const String versesAsset = 'assets/data/verses.json.gz';
 
+  /// Where the verses sit on every scanned page.
+  static const String geometryAsset = 'assets/data/geometry.json.gz';
+
+  /// For every Warsh verse, the Hafs verses that hold the same text.
+  static const String hafsMapAsset = 'assets/data/hafs_map.json.gz';
+
   /// The path of one page file inside the bundle.
   static String pageAsset(int pageNumber) =>
       'assets/data/pages/p${pageNumber.toString().padLeft(3, '0')}.json.gz';
@@ -73,6 +80,9 @@ class QuranRepository {
   MushafAtlas? _atlas;
   List<dynamic>? _verses;
   Map<int, Ayah>? _verseIndex;
+  List<ScanPageGeometry>? _geometry;
+  Map<int, List<int>>? _scanPages;
+  Map<int, List<int>>? _hafsMap;
   Future<void>? _loadingFuture;
 
   /// The page table cache, LRU-ordered (most recently used last).
@@ -84,7 +94,8 @@ class QuranRepository {
   DataAssetReader? debugAssetReader;
 
   /// Whether the atlas and verse records are loaded.
-  bool get isReady => _atlas != null && _verseIndex != null;
+  bool get isReady =>
+      _atlas != null && _verseIndex != null && _geometry != null;
 
   /// The mushaf atlas. Only valid when [isReady].
   MushafAtlas get atlas => _atlas!;
@@ -114,9 +125,32 @@ class QuranRepository {
     final loaded = await Future.wait<dynamic>([
       _readJsonAsset(atlasAsset),
       _readJsonAsset(versesAsset),
+      _readJsonAsset(geometryAsset),
+      _readJsonAsset(hafsMapAsset),
     ]);
     final atlasJson = loaded[0];
     final versesJson = loaded[1];
+
+    final geometry = [
+      for (final page in loaded[2] as List)
+        ScanPageGeometry.fromJson(page as Map<String, dynamic>),
+    ];
+    final scanPages = <int, List<int>>{};
+    for (var p = 0; p < geometry.length; p++) {
+      for (final v in geometry[p].verses) {
+        (scanPages[(v.surah << 16) | v.ayah] ??= []).add(p + 1);
+      }
+    }
+    final hafsMap = <int, List<int>>{};
+    for (final e in (loaded[3] as Map<String, dynamic>).entries) {
+      final parts = e.key.split(':');
+      hafsMap[(int.parse(parts[0]) << 16) | int.parse(parts[1])] = [
+        for (final n in e.value as List) (n as num).toInt(),
+      ];
+    }
+    _geometry = geometry;
+    _scanPages = scanPages;
+    _hafsMap = hafsMap;
 
     _atlas = MushafAtlas.fromJson(atlasJson as Map<String, dynamic>);
     _verses = versesJson as List<dynamic>;
@@ -147,6 +181,21 @@ class QuranRepository {
     }
     return verse;
   }
+
+  /// Where the verses sit on the scan of [pageNumber] (1-604).
+  ScanPageGeometry geometryOf(int pageNumber) => _geometry![pageNumber - 1];
+
+  /// The pages whose scan shows part of (`surah`, `ayah`), in order: one
+  /// page, or two when the verse runs on over a page break.
+  List<int> scanPagesOf(int surah, int ayah) =>
+      _scanPages?[(surah << 16) | ayah] ?? const [];
+
+  /// The Hafs verses of [surah] whose text (`surah`, `ayah`) holds, for
+  /// Hafs-numbered resources such as tafsir and translations. Most Warsh
+  /// verses match one Hafs verse; where the two counts differ a Warsh verse
+  /// can cover two Hafs verses, or two Warsh verses share one.
+  List<int> hafsVersesOf(int surah, int ayah) =>
+      _hafsMap?[(surah << 16) | ayah] ?? [ayah];
 
   /// The cached tables of [pageNumber], or `null` when not loaded yet.
   QuranPageData? peekPage(int pageNumber) {
@@ -301,6 +350,9 @@ class QuranRepository {
     _atlas = null;
     _verses = null;
     _verseIndex = null;
+    _geometry = null;
+    _scanPages = null;
+    _hafsMap = null;
     _loadingFuture = null;
     _pageCache.clear();
     _pageLoads.clear();
