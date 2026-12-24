@@ -1,0 +1,63 @@
+name: halaqa
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.6
+  toastification: ^3.2.2
+  google_fonts: ^9.0.0
+  qcf_quran_plus:
+    path: packages/qcf_quran_plus
+  p2p_rooms:
+    path: packages/p2p_rooms
+  intl: any
+  go_router: ^18.2.1
+  google_nav_bar: ^5.0.7
+  sidebarx: ^0.17.2
+  flutter_svg: ^2.6.0
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
+  just_audio_media_kit: ^2.1.0
+  media_kit: ^1.2.6
+  media_kit_libs_windows_audio: ^1.0.9
+  dio: ^5.11.1
+  path_provider: ^2.1.6
+  quranlab_tajweedformer_record: ^4.2.2
+  quran_tarteel: ^1.2.0
+  flutter_bloc: ^9.1.2
+  hive_flutter: ^1.1.0
+  crypto: ^3.0.6
+  app_links: ^6.4.0
+  file_picker: ^13.6.3
+  pdfrx: ^3.0.0
+  flutter_inappwebview: ^6.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.13
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    # Per-ayah reference table for the feedback engine (dataset join + citations).
+    # quranlab.json (the key) is deliberately not an asset.
+    - assets/reference_table.json
+    - assets/svgs/
+    - assets/images/
+    - assets/images/reciters/
+    - assets/audio/
+    - assets/pages/
+    - assets/json/tadabour8.json
+
+flutter_intl:
+  enabled: true
