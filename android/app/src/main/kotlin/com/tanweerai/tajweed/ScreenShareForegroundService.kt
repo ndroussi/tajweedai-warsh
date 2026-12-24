@@ -1,4 +1,4 @@
-package com.example.halaqa
+package com.tanweerai.tajweed
 
 import android.app.Notification
 import android.app.NotificationChannel

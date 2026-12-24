@@ -40,8 +40,8 @@ No TURN credentials or remote server lists are built into the app.
 
 ## Before you ship
 
-- Replace the `com.example.halaqa` application ID and set up release signing
-  (the Android release build is still signed with the debug key).
+- Set up release signing: the Android release build is still signed with the
+  debug key. The application ID is `com.tanweerai.tajweed` on every platform.
 - Point `MeetingSessionInfo.shortLink` and `docs/index.html` at your own
   meeting-link page.
 - Check the licences of `quran_tarteel` and the Quran Lab TajweedFormer SDK:

@@ -28,7 +28,7 @@ Future<void> main() async {
       (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
     try {
       await JustAudioBackground.init(
-        androidNotificationChannelId: 'com.example.halaqa.channel.audio',
+        androidNotificationChannelId: 'com.tanweerai.tajweed.channel.audio',
         androidNotificationChannelName: 'Halaqa Audio Playback',
         androidNotificationOngoing: true,
       );

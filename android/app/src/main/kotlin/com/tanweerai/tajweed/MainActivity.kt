@@ -1,4 +1,4 @@
-package com.example.halaqa
+package com.tanweerai.tajweed
 
 import android.Manifest
 import android.content.Intent
@@ -13,7 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
 
     companion object {
-        private const val CHANNEL = "com.example.halaqa/meeting_platform"
+        private const val CHANNEL = "com.tanweerai.tajweed/meeting_platform"
         private const val PERMISSION_REQUEST_CODE = 7201
     }
 

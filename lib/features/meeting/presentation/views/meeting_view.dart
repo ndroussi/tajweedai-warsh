@@ -35,7 +35,7 @@ class MeetingView extends StatefulWidget {
 
 class _MeetingViewState extends State<MeetingView> {
   static const _platformChannel =
-      MethodChannel('com.example.halaqa/meeting_platform');
+      MethodChannel('com.tanweerai.tajweed/meeting_platform');
 
   MeetingRoomController? _controller;
   late final QuranMeetingFeature _quran = QuranMeetingFeature(

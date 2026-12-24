@@ -56,7 +56,7 @@ class QuranLabModelProvider {
       }
       _client = await TajweedClient.create(
         apiKey,
-        options: const TajweedClientOptions(appId: 'com.example.halaqa'),
+        options: const TajweedClientOptions(appId: 'com.tanweerai.tajweed'),
       );
     }
 
