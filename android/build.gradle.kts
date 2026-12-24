@@ -1,3 +1,6 @@
+// Workarounds for plugins with outdated Android build scripts.
+apply(from = "legacy-plugin-compat.gradle")
+
 allprojects {
     repositories {
         google()
