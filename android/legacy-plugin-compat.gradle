@@ -1,9 +1,14 @@
 // Keeps plugins with outdated Android build scripts building on Gradle 9 / AGP 9.
 // Remove an entry once the plugin it works around is updated.
 
-// 1. Gradle 9 removed jcenter(); nostr_core_dart still calls it.
-[repositories.getClass(), buildscript.repositories.getClass()].unique().each { cls ->
-    cls.metaClass.jcenter = { -> delegate.mavenCentral() }
+// 1. Gradle 9 removed jcenter(); nostr_core_dart still calls it, on its own
+//    buildscript and on every project's repositories. Patch each handler, not
+//    its class: a handler that already exists keeps the metaclass it started
+//    with, so a class-level patch only works once the daemon is warm.
+allprojects { p ->
+    [p.repositories, p.buildscript.repositories].each { handler ->
+        handler.metaClass.jcenter = { -> handler.mavenCentral() }
+    }
 }
 
 // 2. nostr_core_dart compiles against API 33, but its AndroidX dependencies
