@@ -106,6 +106,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_qazabri",
+      "image_id": "warsh_qazabri",
       "name_ar": "عمر القزابري",
       "name_en": "Omar Al-Qazabri",
       "rewaya_ar": "ورش عن نافع",
@@ -116,6 +117,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_kouchi",
+      "image_id": "warsh_kouchi",
       "name_ar": "العيون الكوشي",
       "name_en": "Al-Ayoun Al-Kouchi",
       "rewaya_ar": "ورش عن نافع",
@@ -126,6 +128,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_dosari",
+      "image_id": "warsh_dosari",
       "name_ar": "إبراهيم الدوسري",
       "name_en": "Ibrahim Al-Dosari",
       "rewaya_ar": "ورش عن نافع",
@@ -136,6 +139,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_yassin",
+      "image_id": "warsh_yassin",
       "name_ar": "ياسين الجزائري",
       "name_en": "Yassin Al-Jazairi",
       "rewaya_ar": "ورش عن نافع",
@@ -146,6 +150,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_saayed",
+      "image_id": "warsh_saayed",
       "name_ar": "محمد سايد",
       "name_en": "Mohammad Saayed",
       "rewaya_ar": "ورش عن نافع",
@@ -166,6 +171,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_gharbi",
+      "image_id": "warsh_gharbi",
       "name_ar": "مصطفى غربي",
       "name_en": "Mustapha Gharbi",
       "rewaya_ar": "ورش عن نافع",
@@ -176,6 +182,7 @@ class TalqeenAudioUtils {
     },
     {
       "id": "warsh_deban",
+      "image_id": "warsh_deban",
       "name_ar": "أحمد ديبان",
       "name_en": "Ahmad Deban",
       "rewaya_ar": "ورش عن نافع من طريق الأزرق",
