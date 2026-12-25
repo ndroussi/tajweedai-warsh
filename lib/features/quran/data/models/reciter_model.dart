@@ -2,8 +2,9 @@
 class ReciterModel {
   final String id;
 
-  /// Name of the portrait under assets/images/reciters/ (defaults to [id]).
-  final String imageId;
+  /// Name of the portrait under assets/images/reciters/, or `null` for the
+  /// default picture.
+  final String? imageId;
   final String nameAr;
   final String nameEn;
   final String rewayaAr;
@@ -14,9 +15,14 @@ class ReciterModel {
   final String? audioUrlBitRate64;
   final String? audioUrlBitRate128;
 
+  /// Folder of full-surah recordings (`SSS.mp3`). When set, the reciter is
+  /// played verse by verse from the byte ranges of `ReciterAudioIndex`,
+  /// instead of one file per verse.
+  final String? surahAudioUrl;
+
   const ReciterModel({
     required this.id,
-    String? imageId,
+    this.imageId,
     required this.nameAr,
     required this.nameEn,
     required this.rewayaAr,
@@ -26,7 +32,8 @@ class ReciterModel {
     this.audioUrlBitRate32,
     this.audioUrlBitRate64,
     this.audioUrlBitRate128,
-  }) : imageId = imageId ?? id;
+    this.surahAudioUrl,
+  });
 
   factory ReciterModel.fromMap(Map<String, dynamic> map) {
     return ReciterModel(
@@ -41,11 +48,15 @@ class ReciterModel {
       audioUrlBitRate32: map['audio_url_bit_rate_32']?.toString(),
       audioUrlBitRate64: map['audio_url_bit_rate_64']?.toString(),
       audioUrlBitRate128: map['audio_url_bit_rate_128']?.toString(),
+      surahAudioUrl: map['surah_audio_url']?.toString(),
     );
   }
 
+  /// Whether the audio comes as one file per surah.
+  bool get isSurahBased => surahAudioUrl != null && surahAudioUrl!.isNotEmpty;
+
   /// Local asset path for the reciter's portrait image.
-  String get imageAsset => 'assets/images/reciters/$imageId.jpg';
+  String get imageAsset => 'assets/images/reciters/${imageId ?? 'default'}.jpg';
 
   /// Returns localized reciter display name.
   String localizedName(bool isArabic) => isArabic ? nameAr : nameEn;
@@ -54,4 +65,3 @@ class ReciterModel {
   String localizedMushafType(bool isArabic) =>
       isArabic ? musshafTypeAr : musshafTypeEn;
 }
-

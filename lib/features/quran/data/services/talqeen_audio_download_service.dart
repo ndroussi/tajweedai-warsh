@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:halaqa/features/quran/data/models/reciter_model.dart';
+import 'package:halaqa/features/quran/data/services/reciter_audio_index.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_utils.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
@@ -84,6 +85,9 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
     return dir;
   }
 
+  static String _surahFileName(int surah) =>
+      '${surah.toString().padLeft(3, '0')}.mp3';
+
   /// Returns the local MP3 file path if already downloaded, or `null` otherwise.
   Future<String?> getLocalAudioPath(
     String reciterId,
@@ -101,7 +105,19 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
     return null;
   }
 
-  /// Returns the set of downloaded `SSSVVV` codes for [reciterId].
+  /// The downloaded surah file of a reciter recorded one file per surah, or
+  /// `null` when that surah is not downloaded.
+  Future<String?> getLocalSurahPath(String reciterId, int surah) async {
+    final base = await _getBaseDir();
+    final file = File(
+      '${base.path}${Platform.pathSeparator}$reciterId${Platform.pathSeparator}${_surahFileName(surah)}',
+    );
+    if (await file.exists() && await file.length() > 0) return file.path;
+    return null;
+  }
+
+  /// Returns the set of downloaded `SSSVVV` codes for [reciterId]. A
+  /// downloaded surah file (`SSS.mp3`) counts as all the verses of its surah.
   Future<Set<String>> getDownloadedCodes(
     String reciterId, {
     bool forceRefresh = false,
@@ -116,7 +132,14 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
       await for (final entity in dir.list(followLinks: false)) {
         if (entity is File && entity.path.endsWith('.mp3')) {
           final name = entity.uri.pathSegments.last;
-          if (name.length >= 10) {
+          final surah = name.length == 7
+              ? int.tryParse(name.substring(0, 3))
+              : null;
+          if (surah != null && surah >= 1 && surah <= totalSurahCount) {
+            for (int a = 1; a <= getVerseCount(surah); a++) {
+              codes.add(TalqeenAudioUtils.getAudioFileCode(surah, a));
+            }
+          } else if (name.length >= 10) {
             codes.add(name.substring(0, 6));
           }
         }
@@ -161,6 +184,11 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
     _isCancelled = false;
     _errorMessage = null;
     _status = AudioDownloadStatus.downloading;
+
+    if (reciter.isSurahBased) {
+      await _downloadSurahFiles(reciter);
+      return;
+    }
 
     final queue = <_DownloadVerseRef>[];
     for (int s = _startSurah; s <= _endSurah; s++) {
@@ -257,6 +285,93 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
     }
   }
 
+  /// Downloads one file per surah for a reciter recorded that way. Progress
+  /// is still counted in verses, so the screens read it the same way.
+  Future<void> _downloadSurahFiles(ReciterModel reciter) async {
+    await ReciterAudioIndex.instance.ensureLoaded();
+    final surahs = [
+      for (int s = _startSurah; s <= _endSurah; s++)
+        if (TalqeenAudioUtils.getSurahAudioUrl(reciter, s) != null) s,
+    ];
+    _totalCount = surahs.fold(0, (n, s) => n + getVerseCount(s));
+    _completedCount = 0;
+    notifyListeners();
+
+    final reciterDir = await _getReciterDir(reciter.id);
+    for (final surah in surahs) {
+      if (_isCancelled || _isPaused) break;
+      final verses = getVerseCount(surah);
+      _currentSurah = surah;
+      _currentAyah = 1;
+
+      final targetPath =
+          '${reciterDir.path}${Platform.pathSeparator}${_surahFileName(surah)}';
+      final tempPath = '$targetPath.part';
+      final targetFile = File(targetPath);
+      if (await targetFile.exists() && await targetFile.length() > 0) {
+        _completedCount += verses;
+        notifyListeners();
+        continue;
+      }
+
+      final done = _completedCount;
+      try {
+        _cancelToken = CancelToken();
+        await _dio.download(
+          TalqeenAudioUtils.getSurahAudioUrl(reciter, surah)!,
+          tempPath,
+          cancelToken: _cancelToken,
+          deleteOnError: true,
+          onReceiveProgress: (received, total) {
+            if (total <= 0) return;
+            final part = (verses * received / total).floor();
+            if (done + part != _completedCount) {
+              _completedCount = done + part;
+              notifyListeners();
+            }
+          },
+        );
+        if (_isCancelled || _isPaused) {
+          final tmp = File(tempPath);
+          if (await tmp.exists()) await tmp.delete();
+          break;
+        }
+        final tmp = File(tempPath);
+        if (await tmp.exists()) await tmp.rename(targetPath);
+        _completedCount = done + verses;
+        _cache.remove(reciter.id);
+        notifyListeners();
+      } on DioException catch (e) {
+        final tmp = File(tempPath);
+        if (await tmp.exists()) await tmp.delete();
+        _completedCount = done;
+        if (CancelToken.isCancel(e)) break;
+        _status = AudioDownloadStatus.error;
+        _errorMessage = e.message ?? 'Download failed';
+        notifyListeners();
+        return;
+      } catch (e) {
+        final tmp = File(tempPath);
+        if (await tmp.exists()) await tmp.delete();
+        _status = AudioDownloadStatus.error;
+        _errorMessage = e.toString();
+        notifyListeners();
+        return;
+      }
+    }
+
+    if (_isCancelled) {
+      _status = AudioDownloadStatus.idle;
+      _completedCount = 0;
+      _totalCount = 0;
+    } else if (_isPaused) {
+      _status = AudioDownloadStatus.paused;
+    } else if (_status == AudioDownloadStatus.downloading) {
+      _status = AudioDownloadStatus.completed;
+    }
+    notifyListeners();
+  }
+
   Future<void> pauseDownload() async {
     if (_status != AudioDownloadStatus.downloading) return;
     _isPaused = true;
@@ -285,6 +400,11 @@ class TalqeenAudioDownloadService extends ChangeNotifier {
     final dirPath = '${base.path}${Platform.pathSeparator}$reciterId';
     final count = getVerseCount(surah);
     final codes = await getDownloadedCodes(reciterId);
+
+    final surahFile = File(
+      '$dirPath${Platform.pathSeparator}${_surahFileName(surah)}',
+    );
+    if (await surahFile.exists()) await surahFile.delete();
 
     for (int a = 1; a <= count; a++) {
       final code = TalqeenAudioUtils.getAudioFileCode(surah, a);

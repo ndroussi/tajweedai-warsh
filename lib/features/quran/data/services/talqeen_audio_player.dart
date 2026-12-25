@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:halaqa/features/quran/data/models/reciter_model.dart';
+import 'package:halaqa/features/quran/data/services/reciter_audio_index.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_download_service.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_utils.dart';
 import 'package:just_audio/just_audio.dart';
@@ -155,6 +156,7 @@ class TalqeenAudioPlayer extends ChangeNotifier {
   Future<void> setReciter(ReciterModel reciter) async {
     _selectedReciter = reciter;
     notifyListeners();
+    if (reciter.isSurahBased) await ReciterAudioIndex.instance.ensureLoaded();
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -173,6 +175,8 @@ class TalqeenAudioPlayer extends ChangeNotifier {
   Future<void> playRange(RecitationPlaybackConfig config) async {
     _cancelTimers();
     _config = config;
+    // Full-surah reciters need the verse byte ranges to cut each verse out.
+    await ReciterAudioIndex.instance.ensureLoaded();
     final baseQueue = _buildBaseQueue(
       config.startSurah,
       config.startAyah,
@@ -281,6 +285,14 @@ class TalqeenAudioPlayer extends ChangeNotifier {
         : AudioSource.uri(Uri.parse(url!));
   }
 
+  /// The URL to stream [v] from when it has no local file. A full-surah
+  /// reciter's file holds the whole surah, so its verses are only played
+  /// from the verse files the player cuts out of it.
+  String? _streamUrlFor(_VerseRef v) {
+    if (_selectedReciter.isSurahBased) return null;
+    return TalqeenAudioUtils.getAudioUrl(_selectedReciter, v.surah, v.ayah);
+  }
+
   bool _isBufferingAhead = false;
 
   Future<void> _startGaplessPlaylist({required int initialIndex}) async {
@@ -301,11 +313,7 @@ class TalqeenAudioPlayer extends ChangeNotifier {
       );
       if (gen != _playGeneration || !_hasActiveSession) return;
 
-      final firstUrl = TalqeenAudioUtils.getAudioUrl(
-        _selectedReciter,
-        firstVerse.surah,
-        firstVerse.ayah,
-      );
+      final firstUrl = _streamUrlFor(firstVerse);
       if (firstFile == null && firstUrl == null) {
         await stop();
         return;
@@ -352,11 +360,7 @@ class TalqeenAudioPlayer extends ChangeNotifier {
         final filePath = await _resolveOrDownloadToTemp(v, _selectedReciter);
         if (gen != _playGeneration || !_hasActiveSession) break;
 
-        final url = TalqeenAudioUtils.getAudioUrl(
-          _selectedReciter,
-          v.surah,
-          v.ayah,
-        );
+        final url = _streamUrlFor(v);
         if (filePath != null || url != null) {
           final source = _buildFileOrUriSource(
             v,
@@ -381,15 +385,16 @@ class TalqeenAudioPlayer extends ChangeNotifier {
 
     final gen = ++_playGeneration;
     final verse = _queue[_queueIndex];
-    final url = TalqeenAudioUtils.getAudioUrl(
-      _selectedReciter,
-      verse.surah,
-      verse.ayah,
-    );
-    if (url == null) {
+    if (TalqeenAudioUtils.getAudioUrl(
+          _selectedReciter,
+          verse.surah,
+          verse.ayah,
+        ) ==
+        null) {
       _handleVerseCompleted();
       return;
     }
+    final url = _streamUrlFor(verse);
 
     _isLoading = true;
     _isPlaying = true;
@@ -398,6 +403,10 @@ class TalqeenAudioPlayer extends ChangeNotifier {
     try {
       final filePath = await _resolveOrDownloadToTemp(verse, _selectedReciter);
       if (gen != _playGeneration || !_hasActiveSession) return;
+      if (filePath == null && url == null) {
+        _handleVerseCompleted();
+        return;
+      }
 
       final source = _buildFileOrUriSource(
         verse,
@@ -475,6 +484,7 @@ class TalqeenAudioPlayer extends ChangeNotifier {
   }
 
   Future<String?> _downloadToTemp(_VerseRef verse, ReciterModel reciter) async {
+    if (reciter.isSurahBased) return _cutVerseToTemp(verse, reciter);
     final url = TalqeenAudioUtils.getAudioUrl(
       reciter,
       verse.surah,
@@ -493,6 +503,72 @@ class TalqeenAudioPlayer extends ChangeNotifier {
         await partFile.rename(targetPath);
         return targetPath;
       }
+    } catch (_) {}
+    return null;
+  }
+
+  /// Writes the bytes of [verse] from a full-surah recording to a temp MP3:
+  /// sliced from the downloaded surah file when there is one, otherwise
+  /// fetched with an HTTP range request.
+  Future<String?> _cutVerseToTemp(_VerseRef verse, ReciterModel reciter) async {
+    final range = ReciterAudioIndex.instance.rangeOf(
+      reciter.id,
+      verse.surah,
+      verse.ayah,
+    );
+    final url = TalqeenAudioUtils.getAudioUrl(
+      reciter,
+      verse.surah,
+      verse.ayah,
+    );
+    if (range == null || url == null) return null;
+    final length = range.end - range.start;
+
+    try {
+      final dir = await _getTempDir();
+      final targetPath =
+          '${dir.path}${Platform.pathSeparator}${_preloadFileName(reciter.id, verse.surah, verse.ayah)}';
+      final partPath = '$targetPath.part';
+
+      final surahFile = await TalqeenAudioDownloadService.instance
+          .getLocalSurahPath(reciter.id, verse.surah);
+      if (surahFile != null) {
+        final raf = await File(surahFile).open();
+        try {
+          await raf.setPosition(range.start);
+          final bytes = await raf.read(length);
+          await File(partPath).writeAsBytes(bytes, flush: true);
+        } finally {
+          await raf.close();
+        }
+      } else {
+        // A server that ignores the range would send the whole surah: stop
+        // as soon as the answer is bigger than the verse.
+        final cancel = CancelToken();
+        await _preloadDio.download(
+          url,
+          partPath,
+          deleteOnError: true,
+          cancelToken: cancel,
+          onReceiveProgress: (_, total) {
+            if (total > length) cancel.cancel('not a range');
+          },
+          options: Options(
+            headers: {
+              HttpHeaders.rangeHeader: 'bytes=${range.start}-${range.end - 1}',
+            },
+          ),
+        );
+      }
+
+      final partFile = File(partPath);
+      if (!await partFile.exists()) return null;
+      if (await partFile.length() != length) {
+        await partFile.delete();
+        return null;
+      }
+      await partFile.rename(targetPath);
+      return targetPath;
     } catch (_) {}
     return null;
   }
