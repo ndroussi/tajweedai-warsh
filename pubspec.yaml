@@ -17,7 +17,6 @@ dependencies:
   intl: any
   go_router: ^18.2.1
   google_nav_bar: ^5.0.7
-  sidebarx: ^0.17.2
   flutter_svg: ^2.6.0
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17

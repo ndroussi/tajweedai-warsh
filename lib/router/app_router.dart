@@ -10,8 +10,11 @@ import 'package:halaqa/features/quran/presentation/views/widgets/quran_page_view
 import 'package:halaqa/features/quran/presentation/views/widgets/quran_page_view/quran_page_view.dart';
 import 'package:halaqa/features/settings/presentation/views/reciter_surahs_download_screen.dart';
 import 'package:halaqa/features/settings/presentation/views/reciters_download_screen.dart';
+import 'package:halaqa/features/settings/presentation/views/settings_view.dart';
 
-import '../features/NavBar/presentation/views/nav_bar.dart';
+import '../core/theme/theme.dart';
+import '../generated/l10n.dart';
+import '../features/home/presentation/views/home_view.dart';
 
 /// Arguments passed to [AppRouter.kQuranPageRoute].
 class QuranPageRouteArgs {
@@ -42,7 +45,8 @@ class TadabourRouteArgs {
 class AppRouter {
   AppRouter._();
 
-  static const String kNavBarRoute = '/';
+  static const String kHomeRoute = '/';
+  static const String kSettingsRoute = '/settings';
   static const String kQuranPageRoute = '/quran-page';
   static const String kTadabourRoute = '/tadabour';
   static const String kRecitersDownloadRoute = '/reciters-download';
@@ -51,12 +55,27 @@ class AppRouter {
   static const String kQuranSearchRoute = '/quran-search';
 
   static final GoRouter router = GoRouter(
-    initialLocation: kNavBarRoute,
+    initialLocation: kHomeRoute,
     routes: [
       GoRoute(
-        path: kNavBarRoute,
-        name: kNavBarRoute,
-        builder: (context, state) => const NavBar(),
+        path: kHomeRoute,
+        name: kHomeRoute,
+        builder: (context, state) => const HomeView(),
+      ),
+      GoRoute(
+        path: kSettingsRoute,
+        name: kSettingsRoute,
+        builder: (context, state) => AppGlassBackground(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              title: Text(S.of(context).settingsTitle),
+              centerTitle: true,
+              backgroundColor: Colors.transparent,
+            ),
+            body: const SettingsView(),
+          ),
+        ),
       ),
       GoRoute(
         path: kQuranPageRoute,

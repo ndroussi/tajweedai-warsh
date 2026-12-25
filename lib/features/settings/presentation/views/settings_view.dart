@@ -11,7 +11,6 @@ import 'package:halaqa/features/settings/presentation/widgets/mushaf_font_sheet.
 import 'package:halaqa/router/app_router.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 import 'package:halaqa/features/settings/presentation/widgets/section_card.dart';
-import 'package:halaqa/features/settings/presentation/widgets/settings_header.dart';
 
 import '../../../../core/theme/widgets/font_selector.dart';
 import '../../../../core/theme/widgets/language_selector.dart';
@@ -44,12 +43,6 @@ class SettingsView extends StatelessWidget {
                 : 16,
           ),
           children: [
-            SettingsHeader(
-              title: s.settingsTitle,
-              subtitle: s.settingsSubtitle,
-            ),
-            const SizedBox(height: 12),
-
             // Mushaf, Reciter & Offline Audio Section (Quick Access)
             const _QuranAndAudioSectionCard(),
             const SizedBox(height: 12),

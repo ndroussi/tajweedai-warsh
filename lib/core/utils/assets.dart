@@ -13,9 +13,6 @@ abstract final class AppAssets {
   static const String viewPageSvg = 'assets/svgs/view_page.svg';
   static const String viewListSvg = 'assets/svgs/view_list.svg';
   static const String tajweedPaletteSvg = 'assets/svgs/tajweed_palette.svg';
-  static const String searchSvg = 'assets/svgs/search.svg';
-  static const String quranSvg = 'assets/svgs/quran.svg';
-  static const String settingSvg = 'assets/svgs/setting.svg';
   static const String rubElHizbSvg = 'assets/svgs/rub_el_hizb.svg';
   static const String indexBannerOrnamentSvg =
       'assets/svgs/index_banner_ornament.svg';

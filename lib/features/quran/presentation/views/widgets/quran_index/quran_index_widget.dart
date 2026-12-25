@@ -123,6 +123,26 @@ class _QuranIndexWidgetState extends State<QuranIndexWidget> {
                             ),
                           ),
                         ),
+                        const SizedBox(width: 6),
+                        Tooltip(
+                          message: l10n.navSetting,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(13),
+                            onTap: () => context.push(AppRouter.kSettingsRoute),
+                            child: Ink(
+                              padding: const EdgeInsets.all(9),
+                              decoration: AppGlassStyle.pillDecoration(
+                                context,
+                                radius: 13,
+                              ),
+                              child: Icon(
+                                Icons.settings_outlined,
+                                size: 20,
+                                color: scheme.primary,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     );
                   },
