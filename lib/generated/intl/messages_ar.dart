@@ -193,7 +193,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("المصحف والصوتيات"),
         "mushafTasmeeAction":
             MessageLookupByLibrary.simpleMessage("المصحف والتسميع"),
-        "navMain": MessageLookupByLibrary.simpleMessage("الرئيسية"),
+        "navSearch": MessageLookupByLibrary.simpleMessage("البحث"),
         "navQuran": MessageLookupByLibrary.simpleMessage("القرآن"),
         "navSetting": MessageLookupByLibrary.simpleMessage("الإعدادات"),
         "nextAyah": MessageLookupByLibrary.simpleMessage("الآية التالية"),
@@ -384,7 +384,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("تشغيل التلاوة الآن"),
         "startTasmeeNow": MessageLookupByLibrary.simpleMessage("ابدأ التسميع"),
         "startTypingToSearch": MessageLookupByLibrary.simpleMessage(
-            "اكتب أي كلمة من القرآن أو اضغط على الميكروفون للبحث بالصوت"),
+            "اكتب كلمة من القرآن أو من ترجمته الإنجليزية"),
         "stopAction": MessageLookupByLibrary.simpleMessage("إيقاف"),
         "stopRecitation": MessageLookupByLibrary.simpleMessage("إيقاف التلاوة"),
         "studentNoteSent": MessageLookupByLibrary.simpleMessage(

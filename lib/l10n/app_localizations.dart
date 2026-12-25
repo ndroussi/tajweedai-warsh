@@ -326,11 +326,11 @@ abstract class AppLocalizations {
   /// **'Charcoal'**
   String get themePaletteCharcoal;
 
-  /// No description provided for @navMain.
+  /// No description provided for @navSearch.
   ///
   /// In en, this message translates to:
-  /// **'Main'**
-  String get navMain;
+  /// **'Search'**
+  String get navSearch;
 
   /// No description provided for @navQuran.
   ///
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @startTypingToSearch.
   ///
   /// In en, this message translates to:
-  /// **'Type any word from the Quran or tap the mic to search by voice'**
+  /// **'Type a word from the Quran or its English translation'**
   String get startTypingToSearch;
 
   /// No description provided for @hideWordsAction.

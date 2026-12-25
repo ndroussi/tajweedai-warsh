@@ -38,7 +38,7 @@
   "themePalettePurple": "أرجواني",
   "themePaletteSand": "رملي",
   "themePaletteCharcoal": "فحمي",
-  "navMain": "الرئيسية",
+  "navSearch": "البحث",
   "navQuran": "القرآن",
   "navSetting": "الإعدادات",
   "appName": "Tajweed AI",
@@ -260,7 +260,7 @@
     }
   },
   "noSearchResults": "لم يتم العثور على آيات مطابقة",
-  "startTypingToSearch": "اكتب أي كلمة من القرآن أو اضغط على الميكروفون للبحث بالصوت",
+  "startTypingToSearch": "اكتب كلمة من القرآن أو من ترجمته الإنجليزية",
   "hideWordsAction": "إخفاء الكلمات",
   "showWordsAction": "إظهار الكلمات",
   "tajweedCheckEnabled": "التجويد مفعّل",

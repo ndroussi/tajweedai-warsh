@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:halaqa/features/meeting/data/models/meeting_models.dart';
-import 'package:halaqa/features/meeting/presentation/views/meeting_view.dart';
 import 'package:halaqa/features/quran/data/models/reciter_model.dart';
 import 'package:halaqa/features/quran/data/repos/quran_repo_impl.dart';
 import 'package:halaqa/features/quran/presentation/manger/quran/quran_cubit.dart';
@@ -51,7 +49,6 @@ class AppRouter {
   static const String kReciterSurahsDownloadRoute = '/reciter-surahs-download';
   static const String kNotesRoute = '/notes';
   static const String kQuranSearchRoute = '/quran-search';
-  static const String kMeetingRoute = '/meeting';
 
   static final GoRouter router = GoRouter(
     initialLocation: kNavBarRoute,
@@ -60,26 +57,6 @@ class AppRouter {
         path: kNavBarRoute,
         name: kNavBarRoute,
         builder: (context, state) => const NavBar(),
-      ),
-      GoRoute(
-        path: kMeetingRoute,
-        name: kMeetingRoute,
-        builder: (context, state) {
-          final session = state.extra is MeetingSessionInfo
-              ? state.extra as MeetingSessionInfo
-              : MeetingSessionInfo.createNew();
-          return MeetingView(meeting: session);
-        },
-      ),
-      GoRoute(
-        path: '/m/:code',
-        builder: (context, state) {
-          final code = state.pathParameters['code'] ?? '';
-          final session =
-              MeetingSessionInfo.tryParseInput(code) ??
-              MeetingSessionInfo.createNew();
-          return MeetingView(meeting: session);
-        },
       ),
       GoRoute(
         path: kQuranPageRoute,
@@ -97,9 +74,9 @@ class AppRouter {
             initialPageIndex = (extra as int?) ?? 0;
           }
           return BlocProvider(
-            create: (_) => QuranCubit(
-              quranRepo: QuranRepoImpl(),
-            )..initQuran(initialPage: initialPageIndex),
+            create: (_) =>
+                QuranCubit(quranRepo: QuranRepoImpl())
+                  ..initQuran(initialPage: initialPageIndex),
             child: Scaffold(
               body: QuranPageViewWidget(
                 initialHighlightSurah: highlightSurah,

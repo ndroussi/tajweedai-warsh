@@ -430,11 +430,11 @@ class S {
     );
   }
 
-  /// `Main`
-  String get navMain {
+  /// `Search`
+  String get navSearch {
     return Intl.message(
-      'Main',
-      name: 'navMain',
+      'Search',
+      name: 'navSearch',
       desc: '',
       args: [],
     );
@@ -1730,10 +1730,10 @@ class S {
     );
   }
 
-  /// `Type any word from the Quran or tap the mic to search by voice`
+  /// `Type a word from the Quran or its English translation`
   String get startTypingToSearch {
     return Intl.message(
-      'Type any word from the Quran or tap the mic to search by voice',
+      'Type a word from the Quran or its English translation',
       name: 'startTypingToSearch',
       desc: '',
       args: [],

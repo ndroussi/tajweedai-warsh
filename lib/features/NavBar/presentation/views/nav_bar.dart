@@ -5,7 +5,7 @@ import '../../../../core/helpers/adaptive_layout.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/assets.dart';
 import '../../../../generated/l10n.dart';
-import '../../../meeting/presentation/views/home_meeting_view.dart';
+import '../../../quran/presentation/views/quran_search_view.dart';
 import '../../../quran/presentation/views/quran_view.dart';
 import '../../../settings/presentation/views/settings_view.dart';
 import '../widgets/desktop_sidebar.dart';
@@ -54,9 +54,9 @@ class _NavBarState extends State<NavBar> {
     final s = S.of(context);
     return [
       NavDestination(
-        label: s.navMain,
-        svgPath: AppAssets.mainSvg,
-        fallbackIcon: Icons.home_outlined,
+        label: s.navSearch,
+        svgPath: AppAssets.searchSvg,
+        fallbackIcon: Icons.search_rounded,
       ),
       NavDestination(
         label: s.navQuran,
@@ -102,16 +102,10 @@ class _NavBarState extends State<NavBar> {
           ),
         ),
       ),
-      tabletLayout: (context) => _buildDesktopScaffold(
-        destinations,
-        body,
-        defaultExtended: false,
-      ),
-      desktopLayout: (context) => _buildDesktopScaffold(
-        destinations,
-        body,
-        defaultExtended: true,
-      ),
+      tabletLayout: (context) =>
+          _buildDesktopScaffold(destinations, body, defaultExtended: false),
+      desktopLayout: (context) =>
+          _buildDesktopScaffold(destinations, body, defaultExtended: true),
     );
   }
 
@@ -140,9 +134,7 @@ class _NavBarState extends State<NavBar> {
               selectedIndex: _selectedIndex,
               onSelectIndex: _selectIndex,
             ),
-            Expanded(
-              child: SafeArea(child: body),
-            ),
+            Expanded(child: SafeArea(child: body)),
           ],
         ),
       ),
@@ -154,7 +146,7 @@ class _NavBarState extends State<NavBar> {
     List<NavDestination> destinations,
     int index,
   ) {
-    if (index == 0) return const HomeMeetingView();
+    if (index == 0) return const QuranSearchView(embedded: true);
     if (index == 1) return const QuranView();
     return const SettingsView();
   }

@@ -192,7 +192,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Mushaf & Audio"),
         "mushafTasmeeAction":
             MessageLookupByLibrary.simpleMessage("Mushaf & Tasmee"),
-        "navMain": MessageLookupByLibrary.simpleMessage("Main"),
+        "navSearch": MessageLookupByLibrary.simpleMessage("Search"),
         "navQuran": MessageLookupByLibrary.simpleMessage("Quran"),
         "navSetting": MessageLookupByLibrary.simpleMessage("Settings"),
         "nextAyah": MessageLookupByLibrary.simpleMessage("Next Ayah"),
@@ -382,7 +382,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Start Recitation"),
         "startTasmeeNow": MessageLookupByLibrary.simpleMessage("Start Tasmee"),
         "startTypingToSearch": MessageLookupByLibrary.simpleMessage(
-            "Type any word from the Quran or tap the mic to search by voice"),
+            "Type a word from the Quran or its English translation"),
         "stopAction": MessageLookupByLibrary.simpleMessage("Stop"),
         "stopRecitation":
             MessageLookupByLibrary.simpleMessage("Stop Recitation"),

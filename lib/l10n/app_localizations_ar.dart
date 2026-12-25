@@ -124,7 +124,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themePaletteCharcoal => 'فحمي';
 
   @override
-  String get navMain => 'الرئيسية';
+  String get navSearch => 'البحث';
 
   @override
   String get navQuran => 'القرآن';
@@ -555,7 +555,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startTypingToSearch =>
-      'اكتب أي كلمة من القرآن أو اضغط على الميكروفون للبحث بالصوت';
+      'اكتب كلمة من القرآن أو من ترجمته الإنجليزية';
 
   @override
   String get hideWordsAction => 'إخفاء الكلمات';

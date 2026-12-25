@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themePaletteCharcoal => 'Charcoal';
 
   @override
-  String get navMain => 'Main';
+  String get navSearch => 'Search';
 
   @override
   String get navQuran => 'Quran';
@@ -558,7 +558,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startTypingToSearch =>
-      'Type any word from the Quran or tap the mic to search by voice';
+      'Type a word from the Quran or its English translation';
 
   @override
   String get hideWordsAction => 'Hide Words';

@@ -14,8 +14,6 @@ dependencies:
   google_fonts: ^9.0.0
   qcf_quran_plus:
     path: packages/qcf_quran_plus
-  p2p_rooms:
-    path: packages/p2p_rooms
   intl: any
   go_router: ^18.2.1
   google_nav_bar: ^5.0.7
@@ -32,11 +30,6 @@ dependencies:
   quran_tarteel: ^1.2.0
   flutter_bloc: ^9.1.2
   hive_flutter: ^1.1.0
-  crypto: ^3.0.6
-  app_links: ^6.4.0
-  file_picker: ^13.6.3
-  pdfrx: ^3.0.0
-  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:

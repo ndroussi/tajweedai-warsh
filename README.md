@@ -1,14 +1,14 @@
 # Tajweed AI
 
-A Flutter app for Quran reading, recitation checking (tasmee) and live
-teacher-student meetings.
+A Flutter app for reading the Quran in the Warsh reading, with verse search,
+tajweed colours and audio.
 
 ## Features
 
-- Quran pages with tajweed colours, tafsir, notes and audio.
-- On-device recitation checking with per-word feedback and a session report.
-- Voice search for verses.
-- Peer-to-peer meetings (WebRTC) with a shared mushaf, PDF and HTML boards.
+- Verse search by Arabic text or English translation, on the home tab.
+- Quran pages drawn from the King Fahd Complex Warsh text, in its Warsh 3.0
+  font or a Maghribi script, with tajweed colours, tafsir, notes and audio
+  from ten Warsh reciters.
 
 ## Setup
 
@@ -25,24 +25,9 @@ teacher-student meetings.
 3. Run with `flutter run --dart-define-from-file=quranlab.json`
    (the VS Code launch configurations already pass this).
 
-## Meeting configuration
-
-All values are optional build-time defines (`--dart-define` or the JSON file above).
-
-| Define | Purpose |
-| --- | --- |
-| `MEETING_RELAYS` | Comma-separated `wss://` signaling relays. Defaults to public Nostr relays. |
-| `TURN_USER`, `TURN_PASS` | Credentials for your own TURN server. Without them only STUN is used, so some networks cannot connect. |
-| `TURN_PROVIDER` | `metered` (default), `expressturn` or `custom`. |
-| `TURN_URL` | TURN URL when `TURN_PROVIDER` is `custom`. |
-
-No TURN credentials or remote server lists are built into the app.
-
 ## Before you ship
 
 - Set up release signing: the Android release build is still signed with the
   debug key. The application ID is `com.tanweerai.tajweed` on every platform.
-- Point `MeetingSessionInfo.shortLink` and `docs/index.html` at your own
-  meeting-link page.
 - Check the licences of `quran_tarteel` and the Quran Lab TajweedFormer SDK:
   both restrict commercial use.

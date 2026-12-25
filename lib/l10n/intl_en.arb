@@ -38,7 +38,7 @@
   "themePalettePurple": "Purple",
   "themePaletteSand": "Sand",
   "themePaletteCharcoal": "Charcoal",
-  "navMain": "Main",
+  "navSearch": "Search",
   "navQuran": "Quran",
   "navSetting": "Settings",
   "appName": "Tajweed AI",
@@ -260,7 +260,7 @@
     }
   },
   "noSearchResults": "No matching ayahs found",
-  "startTypingToSearch": "Type any word from the Quran or tap the mic to search by voice",
+  "startTypingToSearch": "Type a word from the Quran or its English translation",
   "hideWordsAction": "Hide Words",
   "showWordsAction": "Show Words",
   "tajweedCheckEnabled": "Tajweed On",

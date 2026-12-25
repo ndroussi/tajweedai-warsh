@@ -8,10 +8,8 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 import 'package:halaqa/core/helpers/hive_helper.dart';
-import 'package:halaqa/core/services/deep_link_service.dart';
 import 'package:halaqa/core/helpers/local_storage_helper.dart';
 import 'package:halaqa/features/settings/presentation/widgets/mushaf_font_sheet.dart';
-import 'package:halaqa/features/meeting/data/models/meeting_models.dart';
 import 'package:halaqa/router/app_router.dart';
 import 'package:toastification/toastification.dart';
 
@@ -43,25 +41,6 @@ Future<void> main() async {
   final themeController = await ThemeController.create();
 
   runApp(HalaqaApp(themeController: themeController));
-
-  try {
-    await DeepLinkService.init(
-      onMeetingLink: (session) async {
-        final existing = HiveHelper.meetingHistoryBox.get(session.id);
-        final resolved = session.withExistingHistory(existing);
-        await HiveHelper.addMeetingHistory(
-          MeetingHistoryModel(
-            id: resolved.id,
-            title: resolved.title,
-            password: resolved.password,
-            isHost: resolved.isHost,
-            joinedAt: DateTime.now(),
-          ),
-        );
-        AppRouter.router.push(AppRouter.kMeetingRoute, extra: resolved);
-      },
-    );
-  } catch (_) {}
 }
 
 class HalaqaApp extends StatelessWidget {

@@ -26,8 +26,13 @@ class _SearchHit {
 
 /// Talqeen-style Ayah Search screen supporting Arabic/English text search
 /// and real-time voice search via `quran_tarteel`.
+///
+/// [embedded] shows it as the home tab: a page title instead of an app bar,
+/// no keyboard on open, and room at the bottom for the navigation bar.
 class QuranSearchView extends StatefulWidget {
-  const QuranSearchView({super.key});
+  const QuranSearchView({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<QuranSearchView> createState() => _QuranSearchViewState();
@@ -145,17 +150,35 @@ class _QuranSearchViewState extends State<QuranSearchView> {
     final scheme = theme.colorScheme;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
+    final embedded = widget.embedded;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.searchAyahTitle),
-        centerTitle: true,
-      ),
+      backgroundColor: embedded ? Colors.transparent : null,
+      appBar: embedded
+          ? null
+          : AppBar(title: Text(l10n.searchAyahTitle), centerTitle: true),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 820),
           child: Column(
             children: [
+              if (embedded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      l10n.searchAyahTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: isArabic ? 0 : -0.3,
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
                 child: Container(
@@ -169,7 +192,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                   ),
                   child: TextField(
                     controller: _controller,
-                    autofocus: true,
+                    autofocus: !embedded,
                     style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13.5),
                     onChanged: _onQueryChanged,
                     decoration: InputDecoration(
@@ -324,7 +347,8 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                           14,
                           4,
                           14,
-                          MediaQuery.paddingOf(context).bottom + 16,
+                          MediaQuery.paddingOf(context).bottom +
+                              (embedded ? 104 : 16),
                         ),
                         itemCount: _results.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -551,4 +575,3 @@ class _VoiceSearchDialogState extends State<_VoiceSearchDialog> {
     );
   }
 }
-
