@@ -2919,6 +2919,76 @@ class S {
       args: [],
     );
   }
+
+  /// `Mushaf font`
+  String get mushafFontTitle {
+    return Intl.message(
+      'Mushaf font',
+      name: 'mushafFontTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap a font to read the mushaf in it.`
+  String get mushafFontHint {
+    return Intl.message(
+      'Tap a font to read the mushaf in it.',
+      name: 'mushafFontHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Another verse`
+  String get mushafFontShuffle {
+    return Intl.message(
+      'Another verse',
+      name: 'mushafFontShuffle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `King Fahd Complex · Warsh 3.0`
+  String get mushafFontKfgqpcV3Name {
+    return Intl.message(
+      'King Fahd Complex · Warsh 3.0',
+      name: 'mushafFontKfgqpcV3Name',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Complex's current Warsh font, in the Madinah script.`
+  String get mushafFontKfgqpcV3Desc {
+    return Intl.message(
+      'The Complex\'s current Warsh font, in the Madinah script.',
+      name: 'mushafFontKfgqpcV3Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maghribi script`
+  String get mushafFontMaghribiName {
+    return Intl.message(
+      'Maghribi script',
+      name: 'mushafFontMaghribiName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font.`
+  String get mushafFontMaghribiDesc {
+    return Intl.message(
+      'Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font.',
+      name: 'mushafFontMaghribiDesc',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -59,6 +59,27 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "mushafFontTitle": MessageLookupByLibrary.simpleMessage(
+          "Mushaf font",
+        ),
+        "mushafFontHint": MessageLookupByLibrary.simpleMessage(
+          "Tap a font to read the mushaf in it.",
+        ),
+        "mushafFontShuffle": MessageLookupByLibrary.simpleMessage(
+          "Another verse",
+        ),
+        "mushafFontKfgqpcV3Name": MessageLookupByLibrary.simpleMessage(
+          "King Fahd Complex · Warsh 3.0",
+        ),
+        "mushafFontKfgqpcV3Desc": MessageLookupByLibrary.simpleMessage(
+          "The Complex's current Warsh font, in the Madinah script.",
+        ),
+        "mushafFontMaghribiName": MessageLookupByLibrary.simpleMessage(
+          "Maghribi script",
+        ),
+        "mushafFontMaghribiDesc": MessageLookupByLibrary.simpleMessage(
+          "Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font.",
+        ),
         "addDateAction": MessageLookupByLibrary.simpleMessage("Add Date"),
         "addNoteAction": MessageLookupByLibrary.simpleMessage("Add Bookmark"),
         "addScheduleAction":

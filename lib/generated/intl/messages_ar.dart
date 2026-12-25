@@ -59,6 +59,27 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "mushafFontTitle": MessageLookupByLibrary.simpleMessage(
+          "خط المصحف",
+        ),
+        "mushafFontHint": MessageLookupByLibrary.simpleMessage(
+          "اختر خطًا لعرض المصحف به.",
+        ),
+        "mushafFontShuffle": MessageLookupByLibrary.simpleMessage(
+          "آية أخرى",
+        ),
+        "mushafFontKfgqpcV3Name": MessageLookupByLibrary.simpleMessage(
+          "مجمع الملك فهد · ورش ٣٫٠",
+        ),
+        "mushafFontKfgqpcV3Desc": MessageLookupByLibrary.simpleMessage(
+          "خط ورش الحالي لمجمع الملك فهد، بالخط المدني.",
+        ),
+        "mushafFontMaghribiName": MessageLookupByLibrary.simpleMessage(
+          "الخط المغربي",
+        ),
+        "mushafFontMaghribiDesc": MessageLookupByLibrary.simpleMessage(
+          "خط مغربي صُمّم لمؤسسة محمد السادس لنشر المصحف الشريف. بعض العلامات تُرسم بخط مجمع الملك فهد.",
+        ),
         "addDateAction": MessageLookupByLibrary.simpleMessage("إضافة تاريخ"),
         "addNoteAction":
             MessageLookupByLibrary.simpleMessage("إضافة علامة مرجعية"),

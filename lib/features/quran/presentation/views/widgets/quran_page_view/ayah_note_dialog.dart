@@ -160,7 +160,7 @@ class _AyahNoteDialogState extends State<AyahNoteDialog> {
                           color: Color(_selectedColor).withValues(alpha: 0.25),
                         ),
                       ),
-                      child: AyahScanText(
+                      child: AyahText(
                         surah: widget.surah,
                         ayah: widget.verse,
                         lineHeight: 30,

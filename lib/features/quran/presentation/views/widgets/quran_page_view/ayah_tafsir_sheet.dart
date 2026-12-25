@@ -303,7 +303,7 @@ class _AyahTafsirSheetState extends State<AyahTafsirSheet> {
                                         scheme.primary.withValues(alpha: 0.20),
                                   ),
                                 ),
-                                child: AyahScanText(surah: _surah, ayah: _verse),
+                                child: AyahText(surah: _surah, ayah: _verse),
                               ),
                               const SizedBox(height: 12),
 

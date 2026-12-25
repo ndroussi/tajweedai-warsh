@@ -37,7 +37,7 @@ import 'src/utils/qcf_font_loader.dart';
 // Widgets
 // ---------------------------------------------------------------------------
 export 'src/widgets/quran_page_view.dart';
-export 'src/widgets/scan_page.dart';
+export 'src/widgets/mushaf_text_page.dart';
 export 'src/widgets/quran_surah_list_view.dart';
 export 'src/widgets/surah_header_widget.dart';
 export 'src/widgets/basmallah_widget.dart';
@@ -74,7 +74,8 @@ export 'src/services/page_ink_store.dart';
 // Services & utilities
 // ---------------------------------------------------------------------------
 export 'src/services/quran_repository.dart';
-export 'src/services/scan_geometry.dart';
+export 'src/services/mushaf_text.dart';
+export 'src/services/mushaf_font_controller.dart';
 export 'src/utils/quran_text_styles.dart';
 
 // Tajweed (ported from qcf_quran_lite)
@@ -83,6 +84,8 @@ export 'src/tajweed/tajweed_annotator.dart';
 export 'src/tajweed/mushaf_colors.dart';
 export 'src/tajweed/tajweed_api.dart';
 export 'src/tajweed/tajweed_settings.dart';
+export 'src/tajweed/warsh_tajweed.dart';
+export 'src/tajweed/warsh_tajweed_colors.dart';
 export 'src/tajweed/tajweed_words.dart' show splitAyahWords;
 export 'src/engine/tajweed_ink.dart';
 export 'src/utils/qcf_font_loader.dart';

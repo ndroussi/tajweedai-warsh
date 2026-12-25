@@ -84,7 +84,7 @@
   },
   "tafsir": "Tafsir",
   "copyAyah": "Copy Ayah",
-  "back":"back",
+  "back": "back",
   "addToFavorites": "Add to Favorites",
   "recitation": "recitation",
   "pauseHoldSettings": "Pause (hold for settings)",
@@ -378,5 +378,12 @@
   "pickNewFileAction": "Pick New File",
   "savedFilesQuickReuseTitle": "Previously Used Files",
   "receivingHtmlLabel": "Receiving HTML...",
-  "coBrowsingActiveBadge": "Live Sync Active"
+  "coBrowsingActiveBadge": "Live Sync Active",
+  "mushafFontTitle": "Mushaf font",
+  "mushafFontHint": "Tap a font to read the mushaf in it.",
+  "mushafFontShuffle": "Another verse",
+  "mushafFontKfgqpcV3Name": "King Fahd Complex · Warsh 3.0",
+  "mushafFontKfgqpcV3Desc": "The Complex's current Warsh font, in the Madinah script.",
+  "mushafFontMaghribiName": "Maghribi script",
+  "mushafFontMaghribiDesc": "Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font."
 }

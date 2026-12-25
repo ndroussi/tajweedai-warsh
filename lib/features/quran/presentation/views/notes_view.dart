@@ -269,7 +269,7 @@ class _NotesViewState extends State<NotesView> {
                       color: noteColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: AyahScanText(
+                    child: AyahText(
                       surah: note.surah,
                       ayah: note.verse,
                       lineHeight: 28,

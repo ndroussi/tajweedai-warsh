@@ -480,7 +480,7 @@ class _TadabourItemWidget extends StatelessWidget {
                     )
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
-                        child: AyahScanText(surah: surahNum, ayah: v),
+                        child: AyahText(surah: surahNum, ayah: v),
                       ),
                   ],
                   const SizedBox(height: 18),

@@ -29,6 +29,23 @@ dev_dependencies:
 
 flutter:
   fonts:
+    # The KFGQPC Warsh typeface of the King Fahd Glorious Quran Printing
+    # Complex (qurancomplex.gov.sa/fonts, warsh-3.0.zip), unmodified.
+    - family: KFGQPCWarsh
+      fonts:
+        - asset: assets/fonts/KFGQPCWarshV30.ttf
+    # The earlier KFGQPC Warsh typeface, version 2.1 (warsh-2.1.zip),
+    # unmodified. Not offered as a mushaf font: it draws the marks and verse
+    # numbers that AALMAGHRIBI lacks, in the 2.1 text (mushaf_v21.json.gz).
+    - family: KFGQPCWarshV21
+      fonts:
+        - asset: assets/fonts/KFGQPCWarshV21.ttf
+    # AALMAGHRIBI, a Moroccan (Maghribi) script by Tayi Idriss for the
+    # Mohammed VI Foundation for the publication of the Holy Quran
+    # (fontspace.com/aalmaghribi-font-f112332, listed as public domain).
+    - family: AALMAGHRIBI
+      fonts:
+        - asset: assets/fonts/AALMAGHRIBI.ttf
     - family: hafs
       fonts:
         - asset: assets/fonts/HafsSmart_08.ttf
@@ -44,13 +61,12 @@ flutter:
     - assets/data/atlas.json.gz
     # The verse-by-verse records (Warsh count) with their search text.
     - assets/data/verses.json.gz
-    # Where every verse sits on the page scans.
-    - assets/data/geometry.json.gz
+    # The text of every page, line by line (KFGQPC Warsh layout).
+    - assets/data/mushaf.json.gz
+    # The same pages in the encoding of the KFGQPC Warsh 2.1 font.
+    - assets/data/mushaf_v21.json.gz
     # Warsh verse -> Hafs verses, for Hafs-numbered resources (tafsir, ...).
     - assets/data/hafs_map.json.gz
-    # The 604 pages of the Warsh mushaf (docs/ref/Quran-Warsh-new.pdf), as
-    # ink on a transparent background.
-    - assets/scan/
     # Title ink of the 114 surah names (quran-engine surah-names data).
     - assets/surah_names/
     - assets/surah_banner.png

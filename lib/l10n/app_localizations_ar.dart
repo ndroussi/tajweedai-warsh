@@ -925,4 +925,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coBrowsingActiveBadge => 'تفاعل مشترك مباشر';
+
+  @override
+  String get mushafFontTitle => 'خط المصحف';
+
+  @override
+  String get mushafFontHint => 'اختر خطًا لعرض المصحف به.';
+
+  @override
+  String get mushafFontShuffle => 'آية أخرى';
+
+  @override
+  String get mushafFontKfgqpcV3Name => 'مجمع الملك فهد · ورش ٣٫٠';
+
+  @override
+  String get mushafFontKfgqpcV3Desc =>
+      'خط ورش الحالي لمجمع الملك فهد، بالخط المدني.';
+
+  @override
+  String get mushafFontMaghribiName => 'الخط المغربي';
+
+  @override
+  String get mushafFontMaghribiDesc =>
+      'خط مغربي صُمّم لمؤسسة محمد السادس لنشر المصحف الشريف. بعض العلامات تُرسم بخط مجمع الملك فهد.';
 }

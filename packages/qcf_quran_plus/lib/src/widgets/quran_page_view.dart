@@ -18,12 +18,12 @@ import '../services/quran_repository.dart';
 import '../utils/quran_text_styles.dart';
 import 'basmallah_widget.dart';
 import 'quran_line.dart';
-import 'scan_page.dart';
+import 'mushaf_text_page.dart';
 import 'surah_header_widget.dart';
 
 /// Renders the mushaf as a swipeable sequence of pages, in a single-page or
-/// side-by-side two-page layout. Each page is the scan of the Warsh mushaf
-/// ([ScanPage]).
+/// side-by-side two-page layout. Each page is drawn from the text of the
+/// KFGQPC Warsh mushaf, line by line ([MushafTextPage]).
 ///
 /// Features:
 /// * Per-verse highlights via [highlights], per-word highlights via
@@ -90,6 +90,11 @@ class QuranPageView extends StatefulWidget {
   final Widget Function(BuildContext context, int pageNumber)?
       pageHeaderBuilder;
 
+  /// Builds the footer under each page, where the printed mushaf shows its
+  /// page number; receives the 1-based page number.
+  final Widget Function(BuildContext context, int pageNumber)?
+      pageFooterBuilder;
+
   /// Whether dark mode is active. (Required, so the choice is explicit.)
   final bool isDarkMode;
 
@@ -155,6 +160,7 @@ class QuranPageView extends StatefulWidget {
     this.surahHeaderBuilder,
     this.basmallahBuilder,
     this.pageHeaderBuilder,
+    this.pageFooterBuilder,
     this.ayahStyle,
     this.pageBackgroundColor,
     this.isTajweed = true,
@@ -441,8 +447,7 @@ class _QuranPageViewState extends State<QuranPageView> {
 
   Widget _buildPage(int index, {required bool forceFitConstraints}) {
     final pageNumber = index + 1;
-    // Word highlights have no word geometry on a scan: they light up their
-    // whole verse instead.
+    // Word highlights light up their whole verse.
     final highlights = <HighlightVerse>[
       ...widget.highlights,
       for (final w in widget.wordHighlights)
@@ -454,8 +459,8 @@ class _QuranPageViewState extends State<QuranPageView> {
             color: w.backgroundColor!,
           ),
     ];
-    return ScanPage(
-      key: ValueKey('scan_page_$pageNumber'),
+    return MushafTextPage(
+      key: ValueKey('text_page_$pageNumber'),
       pageNumber: pageNumber,
       highlights: highlights,
       isDark: widget.isDarkMode,
@@ -466,6 +471,7 @@ class _QuranPageViewState extends State<QuranPageView> {
       onLongPress: widget.onLongPress,
       onEmptyTap: widget.onEmptyTap,
       header: widget.pageHeaderBuilder?.call(context, pageNumber),
+      footer: widget.pageFooterBuilder?.call(context, pageNumber),
     );
   }
 

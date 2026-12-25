@@ -111,8 +111,11 @@ void main() {
       final repository = QuranRepository.instance;
       expect(repository.verseAt(7, 206).sajda, isTrue);
       expect(repository.verseAt(38, 23).sajda, isTrue);
-      expect(repository.verseAt(41, 37).sajda, isTrue);
-      expect(repository.verseAt(41, 38).sajda, isFalse);
+      // The KFGQPC Warsh text marks the sajda of Fussilat on 41:36.
+      expect(repository.verseAt(41, 36).sajda, isTrue);
+      expect(repository.verseAt(41, 37).sajda, isFalse);
+      expect(repository.verseAt(84, 21).sajda, isTrue);
+      expect(repository.verseAt(96, 20).sajda, isTrue);
     });
   });
 
@@ -142,57 +145,153 @@ void main() {
     });
   });
 
-  group('scan pages', () {
-    test('every page has a scan file and geometry', () {
-      final repository = QuranRepository.instance;
-      for (var p = 1; p <= totalPagesCount; p++) {
-        expect(File(scanPageAsset(p)).existsSync(), isTrue, reason: 'page $p');
-        final g = repository.geometryOf(p);
-        expect(g.verses, isNotEmpty, reason: 'page $p');
-        expect(g.rows, isNotEmpty, reason: 'page $p');
+  group('warsh tajweed', () {
+    /// The words of (surah, ayah) that carry [rule], as text.
+    List<String> wordsWith(int surah, int ayah, WarshTajweed rule) {
+      final text = QuranRepository.instance.warshTextOf(surah, ayah);
+      final colours = WarshTajweedAnnotator.annotate(text);
+      final out = <String>[];
+      var start = 0;
+      for (var i = 0; i <= text.length; i++) {
+        if (i == text.length || text[i] == ' ') {
+          if (colours.sublist(start, i).contains(rule)) {
+            out.add(text.substring(start, i));
+          }
+          start = i + 1;
+        }
+      }
+      return out;
+    }
+
+    test('the madds follow the Warsh lengths', () {
+      // «أَلَٓمِّٓ»: opening letters, six counts by necessity
+      expect(wordsWith(2, 1, WarshTajweed.maddLazim), hasLength(1));
+      // «سَوَآءٌ» and the long connecting madd «عَلَيْهِمُۥٓ»: six counts
+      expect(wordsWith(2, 5, WarshTajweed.maddMushba).length, greaterThan(2));
+      // «ءَامَنَّا»: madd badal, and «ٱلَاخِرِ» after naql
+      expect(wordsWith(2, 7, WarshTajweed.maddJaiz).length, 3);
+      // «حَوْلَهُۥ»: the short connecting madd
+      expect(wordsWith(2, 16, WarshTajweed.maddHarakatan), hasLength(1));
+    });
+
+    test('noon, meem and qalqalah', () {
+      // «مَنْ يَّقُولُ»: the noon merges, the yeh carries the ghunnah
+      final idgham = wordsWith(2, 7, WarshTajweed.idgham);
+      expect(idgham.first, startsWith('مَ'));
+      // ghunnah on «ٱلنَّاسِ», «يَّقُولُ» and «ءَامَنَّا», and the ikhfa of
+      // the meem before the beh in «هُم بِمُومِنِينَ»
+      expect(wordsWith(2, 7, WarshTajweed.ghunna), hasLength(4));
+      expect(wordsWith(2, 7, WarshTajweed.ghunna).last, 'هُم');
+      // «لَا رَيْبَ»: the beh bounces where the reader stops
+      expect(wordsWith(2, 1, WarshTajweed.qalqala), isNotEmpty);
+    });
+
+    test('the article lam and Allah stay plain', () {
+      for (final w in wordsWith(1, 1, WarshTajweed.idgham)) {
+        fail('unexpected idgham in «$w»');
       }
     });
 
-    test('every verse has at least one segment on the scans', () {
-      final repository = QuranRepository.instance;
-      var segments = 0;
+    test('every verse is coloured and carries over to the 2.1 text',
+        () async {
+      final repo = QuranRepository.instance;
+      await repo.ensureEdition(MushafTextEdition.v21);
+      var plain = 0;
       for (var s = 1; s <= totalSurahCount; s++) {
         for (var a = 1; a <= getVerseCount(s); a++) {
-          final pages = repository.scanPagesOf(s, a);
-          expect(pages, isNotEmpty, reason: '$s:$a');
-          expect(pages.first, getPageNumber(s, a), reason: '$s:$a');
-          for (final p in pages) {
-            segments += repository.geometryOf(p).segmentsOf(s, a).length;
+          final pages = repo.pagesOfVerse(s, a);
+          final lines = repo.pageTextOf(pages.first).lines;
+          for (var l = 0; l < lines.length; l++) {
+            final pieces = lines[l].pieces;
+            for (var i = 0; i < pieces.length; i++) {
+              if (pieces[i].surah != s || pieces[i].ayah != a) continue;
+              final v3 = repo.tajweedOfPiece(pages.first, l, i);
+              final v21 = repo.tajweedOfPiece(
+                pages.first,
+                l,
+                i,
+                MushafTextEdition.v21,
+              );
+              expect(v3.length, pieces[i].text.length);
+              if (v3.any((c) => c != null) && v21.every((c) => c == null)) {
+                plain++;
+              }
+            }
           }
         }
       }
-      expect(segments, greaterThanOrEqualTo(totalVerseCount));
+      expect(plain, lessThan(5));
+    });
+  });
+
+  group('mushaf text', () {
+    test('every page has its lines, 15 on all but the first two', () {
+      final repository = QuranRepository.instance;
+      for (var p = 1; p <= totalPagesCount; p++) {
+        final lines = repository.pageTextOf(p).lines;
+        expect(lines.length, p <= 2 ? 8 : 15, reason: 'page $p');
+      }
+    });
+
+    test('every verse is on the page the atlas gives, and ends once', () {
+      final repository = QuranRepository.instance;
+      for (var s = 1; s <= totalSurahCount; s++) {
+        for (var a = 1; a <= getVerseCount(s); a++) {
+          final pages = repository.pagesOfVerse(s, a);
+          expect(pages, isNotEmpty, reason: '$s:$a');
+          expect(pages.first, getPageNumber(s, a), reason: '$s:$a');
+          var ends = 0;
+          for (final p in pages) {
+            for (final line in repository.pageTextOf(p).lines) {
+              for (final piece in line.pieces) {
+                if (piece.surah == s &&
+                    piece.ayah == a &&
+                    piece.text.endsWith(verseEndMark(a))) {
+                  ends++;
+                }
+              }
+            }
+          }
+          expect(ends, 1, reason: '$s:$a');
+          expect(repository.warshTextOf(s, a), isNotEmpty, reason: '$s:$a');
+        }
+      }
+    });
+
+    test('every surah has its title line', () {
+      final titles = <int>[];
+      for (var p = 1; p <= totalPagesCount; p++) {
+        for (final line in QuranRepository.instance.pageTextOf(p).lines) {
+          if (line.kind == MushafLineKind.surahTitle) titles.add(line.surah);
+        }
+      }
+      expect(titles, [for (var s = 1; s <= totalSurahCount; s++) s]);
     });
 
     test('page 1 holds the seven verses of Al-Fatihah', () {
-      final g = QuranRepository.instance.geometryOf(1);
-      expect([for (final v in g.verses) '${v.surah}:${v.ayah}'],
-          ['1:1', '1:2', '1:3', '1:4', '1:5', '1:6', '1:7']);
+      final page = QuranRepository.instance.pageTextOf(1);
+      expect(page.lines.first.kind, MushafLineKind.surahTitle);
+      expect(page.lines[1].kind, MushafLineKind.basmala);
+      for (var a = 1; a <= 7; a++) {
+        expect(page.hasVerse(1, a), isTrue, reason: '1:$a');
+      }
     });
 
     test('a verse can run on over a page break', () {
-      expect(QuranRepository.instance.scanPagesOf(20, 86), [317, 318]);
-    });
-
-    test('a tap inside a verse segment finds that verse', () {
-      final g = QuranRepository.instance.geometryOf(1);
-      final segment = g.segmentsOf(1, 4).first;
-      final rect = g.segmentRect(segment);
-      final hit = g.verseAt(rect.center);
-      expect(hit, isNotNull);
-      expect('${hit!.surah}:${hit.ayah}', '1:4');
+      expect(QuranRepository.instance.pagesOfVerse(20, 86), [317, 318]);
     });
 
     test('page 604 holds the last three surahs', () {
-      final g = QuranRepository.instance.geometryOf(604);
-      expect(g.verses.first.surah, 112);
-      expect(g.verses.last.surah, 114);
-      expect(g.verses.last.ayah, 6);
+      final lines = QuranRepository.instance.pageTextOf(604).lines;
+      final verses = [for (final l in lines) ...l.pieces];
+      expect(verses.first.surah, 112);
+      expect(verses.last.surah, 114);
+      expect(verses.last.ayah, 6);
+    });
+
+    test('the verse-end mark uses Arabic-Indic digits', () {
+      expect(verseEndMark(1), '۝١');
+      expect(verseEndMark(286), '۝٢٨٦');
     });
   });
 
@@ -249,7 +348,7 @@ void main() {
       expect(first['aya_no'], 254);
     });
 
-    test('a phrase across an estimated split is still found', () {
+    test('a phrase at a verse split is found in the verse that holds it', () {
       // Warsh ends 2:253 at الحي القيوم, inside the Hafs verse 2:255.
       final hits = (searchWords('الحي القيوم', limit: 50)['result'] as List)
           .cast<Map>()

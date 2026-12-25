@@ -10,7 +10,8 @@ import '../engine/tajweed_ink.dart';
 import '../engine/atlas.dart';
 import '../engine/page_model.dart';
 import '../models/ayah.dart';
-import 'scan_geometry.dart';
+import '../tajweed/warsh_tajweed.dart';
+import 'mushaf_text.dart';
 
 /// Reads the bytes of a bundled data asset.
 typedef DataAssetReader = Future<Uint8List> Function(String path);
@@ -58,8 +59,8 @@ class QuranRepository {
 
   static const String versesAsset = 'assets/data/verses.json.gz';
 
-  /// Where the verses sit on every scanned page.
-  static const String geometryAsset = 'assets/data/geometry.json.gz';
+  /// The text of every page, line by line (KFGQPC Warsh layout).
+  static const String mushafAsset = 'assets/data/mushaf.json.gz';
 
   /// For every Warsh verse, the Hafs verses that hold the same text.
   static const String hafsMapAsset = 'assets/data/hafs_map.json.gz';
@@ -80,8 +81,8 @@ class QuranRepository {
   MushafAtlas? _atlas;
   List<dynamic>? _verses;
   Map<int, Ayah>? _verseIndex;
-  List<ScanPageGeometry>? _geometry;
-  Map<int, List<int>>? _scanPages;
+  List<MushafPageText>? _mushaf;
+  Map<int, List<int>>? _versePages;
   Map<int, List<int>>? _hafsMap;
   Future<void>? _loadingFuture;
 
@@ -95,7 +96,7 @@ class QuranRepository {
 
   /// Whether the atlas and verse records are loaded.
   bool get isReady =>
-      _atlas != null && _verseIndex != null && _geometry != null;
+      _atlas != null && _verseIndex != null && _mushaf != null;
 
   /// The mushaf atlas. Only valid when [isReady].
   MushafAtlas get atlas => _atlas!;
@@ -125,20 +126,22 @@ class QuranRepository {
     final loaded = await Future.wait<dynamic>([
       _readJsonAsset(atlasAsset),
       _readJsonAsset(versesAsset),
-      _readJsonAsset(geometryAsset),
+      _readJsonAsset(mushafAsset),
       _readJsonAsset(hafsMapAsset),
     ]);
     final atlasJson = loaded[0];
     final versesJson = loaded[1];
 
-    final geometry = [
-      for (final page in loaded[2] as List)
-        ScanPageGeometry.fromJson(page as Map<String, dynamic>),
-    ];
-    final scanPages = <int, List<int>>{};
-    for (var p = 0; p < geometry.length; p++) {
-      for (final v in geometry[p].verses) {
-        (scanPages[(v.surah << 16) | v.ayah] ??= []).add(p + 1);
+    final mushaf = _decodePages(loaded[2] as List);
+    final versePages = <int, List<int>>{};
+    for (final page in mushaf) {
+      for (final line in page.lines) {
+        for (final piece in line.pieces) {
+          final pages = versePages[(piece.surah << 16) | piece.ayah] ??= [];
+          if (pages.isEmpty || pages.last != page.pageNumber) {
+            pages.add(page.pageNumber);
+          }
+        }
       }
     }
     final hafsMap = <int, List<int>>{};
@@ -148,8 +151,9 @@ class QuranRepository {
         for (final n in e.value as List) (n as num).toInt(),
       ];
     }
-    _geometry = geometry;
-    _scanPages = scanPages;
+    _mushaf = mushaf;
+    _editions[MushafTextEdition.v3] = mushaf;
+    _versePages = versePages;
     _hafsMap = hafsMap;
 
     _atlas = MushafAtlas.fromJson(atlasJson as Map<String, dynamic>);
@@ -182,13 +186,155 @@ class QuranRepository {
     return verse;
   }
 
-  /// Where the verses sit on the scan of [pageNumber] (1-604).
-  ScanPageGeometry geometryOf(int pageNumber) => _geometry![pageNumber - 1];
+  static List<MushafPageText> _decodePages(List pages) => [
+        for (var p = 0; p < pages.length; p++)
+          MushafPageText(
+            pageNumber: p + 1,
+            lines: [
+              for (final line in pages[p] as List)
+                MushafLine.fromJson(line as Map<String, dynamic>),
+            ],
+          ),
+      ];
 
-  /// The pages whose scan shows part of (`surah`, `ayah`), in order: one
-  /// page, or two when the verse runs on over a page break.
-  List<int> scanPagesOf(int surah, int ayah) =>
-      _scanPages?[(surah << 16) | ayah] ?? const [];
+  final Map<MushafTextEdition, List<MushafPageText>> _editions = {};
+  final Map<MushafTextEdition, Map<int, String>> _editionVerses = {};
+  final Map<MushafTextEdition, Future<void>> _editionLoads = {};
+
+  /// Whether the pages of [edition] are loaded.
+  bool hasEdition(MushafTextEdition edition) => _editions[edition] != null;
+
+  /// Loads the pages of [edition], once. The 3.0 text loads with the
+  /// repository; the others load the first time a font needs them.
+  Future<void> ensureEdition(MushafTextEdition edition) async {
+    await ensureLoaded();
+    if (hasEdition(edition)) return;
+    return _editionLoads[edition] ??= () async {
+      final pages = _decodePages(await _readJsonAsset(edition.asset) as List);
+      final verses = <int, StringBuffer>{};
+      for (final page in pages) {
+        for (final line in page.lines) {
+          for (final piece in line.pieces) {
+            final b = verses[(piece.surah << 16) | piece.ayah] ??=
+                StringBuffer();
+            if (b.isNotEmpty) b.write(' ');
+            b.write(piece.text);
+          }
+        }
+      }
+      _editionVerses[edition] = {
+        for (final e in verses.entries)
+          e.key: edition
+              .stripVerseEnd(e.value.toString())
+              .replaceAll('۞', '')
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim(),
+      };
+      _editions[edition] = pages;
+    }();
+  }
+
+  /// The lines of [pageNumber] (1-604) in [edition]; the 3.0 text when
+  /// [edition] is not loaded.
+  MushafPageText pageTextOf(
+    int pageNumber, [
+    MushafTextEdition edition = MushafTextEdition.v3,
+  ]) =>
+      (_editions[edition] ?? _mushaf!)[pageNumber - 1];
+
+  final Map<int, List<List<WarshTajweed?>>> _verseTajweed = {};
+  final Map<MushafTextEdition, Map<String, List<WarshTajweed?>>>
+      _pieceTajweed = {};
+
+  /// The tajweed colours of piece [index] of line [line] (0-based) on
+  /// [pageNumber], one per UTF-16 unit of the piece's text in [edition].
+  ///
+  /// The colours are worked out on the whole verse in the 3.0 spelling, so
+  /// a rule that spans a line break is still found, and carried over word by
+  /// word to the other spellings.
+  List<WarshTajweed?> tajweedOfPiece(
+    int pageNumber,
+    int line,
+    int index, [
+    MushafTextEdition edition = MushafTextEdition.v3,
+  ]) {
+    final key = '$pageNumber:$line:$index';
+    final cache = _pieceTajweed[edition] ??= {};
+    final hit = cache[key];
+    if (hit != null) return hit;
+    final piece = _mushaf![pageNumber - 1].lines[line].pieces[index];
+    final vkey = (piece.surah << 16) | piece.ayah;
+    // the verse's pieces in reading order
+    final where = <String>[];
+    final texts = <String>[];
+    for (final p in pagesOfVerse(piece.surah, piece.ayah)) {
+      final lines = _mushaf![p - 1].lines;
+      for (var l = 0; l < lines.length; l++) {
+        final pieces = lines[l].pieces;
+        for (var i = 0; i < pieces.length; i++) {
+          if (pieces[i].surah != piece.surah || pieces[i].ayah != piece.ayah) {
+            continue;
+          }
+          where.add('$p:$l:$i');
+          texts.add(pieces[i].text);
+        }
+      }
+    }
+    final perPiece = _verseTajweed[vkey] ??= () {
+      final all = WarshTajweedAnnotator.annotate(texts.join(' '));
+      final out = <List<WarshTajweed?>>[];
+      var at = 0;
+      for (final t in texts) {
+        out.add(all.sublist(at, at + t.length));
+        at += t.length + 1;
+      }
+      return out;
+    }();
+    final n = where.indexOf(key);
+    if (n < 0) return List.filled(piece.text.length, null);
+    var colours = perPiece[n];
+    if (edition != MushafTextEdition.v3) {
+      colours = WarshTajweedAnnotator.transfer(
+        piece.text,
+        colours,
+        pageTextOf(pageNumber, edition).lines[line].pieces[index].text,
+      );
+    }
+    return cache[key] = colours;
+  }
+
+  /// The tajweed colours of a non-verse line (the basmala) of
+  /// [pageNumber] in [edition].
+  List<WarshTajweed?> tajweedOfLine(
+    int pageNumber,
+    int line, [
+    MushafTextEdition edition = MushafTextEdition.v3,
+  ]) {
+    final source = _mushaf![pageNumber - 1].lines[line].text;
+    final colours = WarshTajweedAnnotator.annotate(source);
+    if (edition == MushafTextEdition.v3) return colours;
+    return WarshTajweedAnnotator.transfer(
+      source,
+      colours,
+      pageTextOf(pageNumber, edition).lines[line].text,
+    );
+  }
+
+  /// The pages that show part of (`surah`, `ayah`), in order: one page, or
+  /// two when the verse runs on over a page break.
+  List<int> pagesOfVerse(int surah, int ayah) =>
+      _versePages?[(surah << 16) | ayah] ?? const [];
+
+  /// The Warsh text of (`surah`, `ayah`) as printed, without the verse-end
+  /// mark, in [edition] (the 3.0 text when [edition] is not loaded). Only
+  /// valid when [isReady].
+  String warshTextOf(
+    int surah,
+    int ayah, [
+    MushafTextEdition edition = MushafTextEdition.v3,
+  ]) =>
+      _editionVerses[edition]?[(surah << 16) | ayah] ??
+      verseAt(surah, ayah).othmanicAyah.trim();
 
   /// The Hafs verses of [surah] whose text (`surah`, `ayah`) holds, for
   /// Hafs-numbered resources such as tafsir and translations. Most Warsh
@@ -350,8 +496,13 @@ class QuranRepository {
     _atlas = null;
     _verses = null;
     _verseIndex = null;
-    _geometry = null;
-    _scanPages = null;
+    _mushaf = null;
+    _versePages = null;
+    _editions.clear();
+    _editionVerses.clear();
+    _verseTajweed.clear();
+    _pieceTajweed.clear();
+    _editionLoads.clear();
     _hafsMap = null;
     _loadingFuture = null;
     _pageCache.clear();

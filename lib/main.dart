@@ -9,6 +9,8 @@ import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 import 'package:halaqa/core/helpers/hive_helper.dart';
 import 'package:halaqa/core/services/deep_link_service.dart';
+import 'package:halaqa/core/helpers/local_storage_helper.dart';
+import 'package:halaqa/features/settings/presentation/widgets/mushaf_font_sheet.dart';
 import 'package:halaqa/features/meeting/data/models/meeting_models.dart';
 import 'package:halaqa/router/app_router.dart';
 import 'package:toastification/toastification.dart';
@@ -20,8 +22,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await HiveHelper.init();
-  // The mushaf pages are the bundled Warsh scans: no vector pages to warm.
+  // The mushaf pages are drawn from the bundled Warsh text: no vector pages
+  // to warm.
   await QcfQuranPlus.init(loadFonts: false);
+  await restoreMushafFont();
+  WarshTajweedController.instance.value =
+      await LocalStorageHelper.getIsTajweedMode() ?? true;
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
     JustAudioMediaKit.ensureInitialized();
   } else if (!kIsWeb &&
@@ -97,8 +103,9 @@ class HalaqaApp extends StatelessWidget {
               if (child == null) return const SizedBox.shrink();
               final mq = MediaQuery.of(context);
               final width = mq.size.width;
-              final responsiveFactor =
-                  width < 600 ? (width / 420).clamp(0.84, 0.93) : 1.0;
+              final responsiveFactor = width < 600
+                  ? (width / 420).clamp(0.84, 0.93)
+                  : 1.0;
               final baseScale = mq.textScaler.scale(1.0).clamp(0.88, 1.12);
               return MediaQuery(
                 data: mq.copyWith(

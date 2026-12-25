@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:halaqa/core/helpers/local_storage_helper.dart';
 import 'package:halaqa/features/quran/data/models/reciter_model.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_download_service.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_player.dart';
 import 'package:halaqa/features/quran/data/services/talqeen_audio_utils.dart';
 import 'package:halaqa/features/settings/presentation/widgets/labeled_control.dart';
+import 'package:halaqa/features/settings/presentation/widgets/mushaf_font_sheet.dart';
 import 'package:halaqa/router/app_router.dart';
+import 'package:qcf_quran_plus/qcf_quran_plus.dart';
 import 'package:halaqa/features/settings/presentation/widgets/section_card.dart';
 import 'package:halaqa/features/settings/presentation/widgets/settings_header.dart';
 
@@ -96,11 +99,7 @@ class SettingsView extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    SvgPicture.asset(
-                      AppAssets.appIcon,
-                      width: 40,
-                      height: 40,
-                    ),
+                    SvgPicture.asset(AppAssets.appIcon, width: 40, height: 40),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -211,8 +210,13 @@ class _QuranAndAudioSectionCardState extends State<_QuranAndAudioSectionCard> {
           icon: Icons.auto_stories_outlined,
           title: s.mushafAndAudioSection,
           children: [
-            // No tajweed toggle: the Warsh pages are scans, printed with their
-            // tajweed colours.
+            // Tajweed colours, with the colour key under the switch.
+            const _TajweedTile(),
+            const SizedBox(height: 10),
+
+            // Mushaf font: opens the sheet with a preview of every font.
+            const _MushafFontTile(),
+            const SizedBox(height: 10),
 
             // Default Reciter selector
             Container(
@@ -362,6 +366,171 @@ class _QuranAndAudioSectionCardState extends State<_QuranAndAudioSectionCard> {
           ],
         );
       },
+    );
+  }
+}
+
+/// The mushaf font setting: shows the chosen font and opens the font sheet.
+class _MushafFontTile extends StatelessWidget {
+  const _MushafFontTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ValueListenableBuilder<MushafFont>(
+      valueListenable: MushafFontController.instance,
+      builder: (context, font, _) => Material(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(14),
+        child: ListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 2,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          leading: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.font_download_rounded,
+              size: 20,
+              color: scheme.primary,
+            ),
+          ),
+          title: Text(
+            s.mushafFontTitle,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: Text(
+            mushafFontName(s, font),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          trailing: Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 15,
+            color: scheme.primary,
+          ),
+          onTap: () => MushafFontSheet.show(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// The tajweed colouring switch, with the colour key under it while the
+/// colours are on.
+class _TajweedTile extends StatelessWidget {
+  const _TajweedTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final isDark = theme.brightness == Brightness.dark;
+    return ValueListenableBuilder<bool>(
+      valueListenable: WarshTajweedController.instance,
+      builder: (context, on, _) => Container(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            SwitchListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 0,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              secondary: Container(
+                width: 36,
+                height: 36,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: SvgPicture.asset(
+                  AppAssets.tajweedPaletteSvg,
+                  colorFilter: ColorFilter.mode(
+                    scheme.primary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+              title: Text(
+                s.tajweedColoringTitle,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                s.tajweedColoringSubtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              value: on,
+              onChanged: (value) async {
+                WarshTajweedController.instance.value = value;
+                await LocalStorageHelper.saveIsTajweedMode(value);
+              },
+            ),
+            if (on)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 12),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 6,
+                  children: [
+                    for (final rule in WarshTajweed.values)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: rule.colorFor(isDark: isDark),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            isArabic ? rule.label : rule.englishName,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

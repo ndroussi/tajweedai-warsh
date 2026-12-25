@@ -1819,6 +1819,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live Sync Active'**
   String get coBrowsingActiveBadge;
+
+  /// No description provided for @mushafFontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf font'**
+  String get mushafFontTitle;
+
+  /// No description provided for @mushafFontHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a font to read the mushaf in it.'**
+  String get mushafFontHint;
+
+  /// No description provided for @mushafFontShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another verse'**
+  String get mushafFontShuffle;
+
+  /// No description provided for @mushafFontKfgqpcV3Name.
+  ///
+  /// In en, this message translates to:
+  /// **'King Fahd Complex · Warsh 3.0'**
+  String get mushafFontKfgqpcV3Name;
+
+  /// No description provided for @mushafFontKfgqpcV3Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The Complex\'s current Warsh font, in the Madinah script.'**
+  String get mushafFontKfgqpcV3Desc;
+
+  /// No description provided for @mushafFontMaghribiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghribi script'**
+  String get mushafFontMaghribiName;
+
+  /// No description provided for @mushafFontMaghribiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font.'**
+  String get mushafFontMaghribiDesc;
 }
 
 class _AppLocalizationsDelegate

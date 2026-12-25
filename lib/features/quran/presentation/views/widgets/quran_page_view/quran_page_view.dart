@@ -310,10 +310,11 @@ class _QuranPageContentState extends State<_QuranPageContent> {
             );
           },
           onCopy: () async {
-            // The verse is shown from the scan; there is no Warsh text to
-            // copy yet, so the reference is copied.
+            // The Warsh text as printed, with its reference.
+            final ayah =
+                QuranRepository.instance.warshTextOf(surah, verse);
             final text =
-                '${getSurahNameArabic(surah)}: $verse — مصحف ورش عن نافع';
+                '$ayah ﴿${getSurahNameArabic(surah)}: $verse﴾ — ورش عن نافع';
             await Clipboard.setData(ClipboardData(text: text));
 
             ShowMessage.success(S.of(context).copyAyah);
@@ -367,6 +368,12 @@ class _QuranPageContentState extends State<_QuranPageContent> {
                   isTajweed: widget.isTajweedMode,
                   pageHeaderBuilder: (context, pageIndex) {
                     return QuranTopBarWidget(
+                      pageController: controller,
+                      pageNumber: pageIndex,
+                    );
+                  },
+                  pageFooterBuilder: (context, pageIndex) {
+                    return QuranPageFooterWidget(
                       pageController: controller,
                       pageNumber: pageIndex,
                     );

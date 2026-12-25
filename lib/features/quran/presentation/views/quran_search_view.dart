@@ -407,7 +407,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                                             ?.copyWith(height: 1.7),
                                       )
                                     else
-                                      AyahScanText(
+                                      AyahText(
                                         surah: hit.surah,
                                         ayah: hit.ayah,
                                         maxLines: 3,

@@ -929,4 +929,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coBrowsingActiveBadge => 'Live Sync Active';
+
+  @override
+  String get mushafFontTitle => 'Mushaf font';
+
+  @override
+  String get mushafFontHint => 'Tap a font to read the mushaf in it.';
+
+  @override
+  String get mushafFontShuffle => 'Another verse';
+
+  @override
+  String get mushafFontKfgqpcV3Name => 'King Fahd Complex · Warsh 3.0';
+
+  @override
+  String get mushafFontKfgqpcV3Desc =>
+      'The Complex\'s current Warsh font, in the Madinah script.';
+
+  @override
+  String get mushafFontMaghribiName => 'Maghribi script';
+
+  @override
+  String get mushafFontMaghribiDesc =>
+      'Moroccan script by Tayi Idriss for the Mohammed VI Foundation. A few marks are drawn by the King Fahd Complex font.';
 }

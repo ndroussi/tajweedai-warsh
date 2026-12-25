@@ -84,7 +84,7 @@
   },
   "tafsir": "التفسير",
   "copyAyah": "نسخ الآية",
-  "back":"رجوع",
+  "back": "رجوع",
   "addToFavorites": "إضافة إلى المفضلة",
   "recitation": "تسميع",
   "pauseHoldSettings": "إيقاف مؤقت (اضغط مطولاً للإعدادات)",
@@ -378,5 +378,12 @@
   "pickNewFileAction": "اختيار ملف جديد",
   "savedFilesQuickReuseTitle": "الملفات المستخدمة سابقاً",
   "receivingHtmlLabel": "جاري استلام الصفحة...",
-  "coBrowsingActiveBadge": "تفاعل مشترك مباشر"
+  "coBrowsingActiveBadge": "تفاعل مشترك مباشر",
+  "mushafFontTitle": "خط المصحف",
+  "mushafFontHint": "اختر خطًا لعرض المصحف به.",
+  "mushafFontShuffle": "آية أخرى",
+  "mushafFontKfgqpcV3Name": "مجمع الملك فهد · ورش ٣٫٠",
+  "mushafFontKfgqpcV3Desc": "خط ورش الحالي لمجمع الملك فهد، بالخط المدني.",
+  "mushafFontMaghribiName": "الخط المغربي",
+  "mushafFontMaghribiDesc": "خط مغربي صُمّم لمؤسسة محمد السادس لنشر المصحف الشريف. بعض العلامات تُرسم بخط مجمع الملك فهد."
 }

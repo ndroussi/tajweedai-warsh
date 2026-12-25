@@ -193,6 +193,29 @@ class QuranTopBarWidget extends StatelessWidget {
   }
 }
 
+/// The page number under the page frame, where the printed mushaf has it.
+class QuranPageFooterWidget extends StatelessWidget {
+  const QuranPageFooterWidget({
+    super.key,
+    required this.pageNumber,
+    required this.pageController,
+  });
+
+  final int pageNumber;
+  final PageController pageController;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: _QuranPageCounterWidget(
+        pageNumber: pageNumber,
+        pageController: pageController,
+        hizbText: '',
+      ),
+    );
+  }
+}
+
 class _QuranPageCounterWidget extends StatelessWidget {
   const _QuranPageCounterWidget({
     required this.pageNumber,
