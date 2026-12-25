@@ -373,6 +373,8 @@ class _QuranSearchViewState extends State<QuranSearchView> {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(18),
                               onTap: () {
+                                // keep the keyboard closed on the way back
+                                FocusManager.instance.primaryFocus?.unfocus();
                                 context.push(
                                   AppRouter.kQuranPageRoute,
                                   extra: QuranPageRouteArgs(

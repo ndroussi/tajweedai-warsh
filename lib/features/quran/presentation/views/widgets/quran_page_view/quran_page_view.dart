@@ -204,7 +204,21 @@ class _QuranPageContentState extends State<_QuranPageContent> {
     super.dispose();
   }
 
-  bool isShowBottomBar = true;
+  /// Whether the reader sees the status bar, the navigation buttons and
+  /// the player. The mushaf opens in full screen; each single tap on the
+  /// page shows or hides them.
+  bool isShowBottomBar = false;
+
+  void _toggleChrome() {
+    setState(() => isShowBottomBar = !isShowBottomBar);
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(
+        isShowBottomBar
+            ? SystemUiMode.edgeToEdge
+            : SystemUiMode.immersiveSticky,
+      ),
+    );
+  }
 
   int _currentPageNumber(BuildContext context) {
     final cubitPage = context.read<QuranCubit>().currentPageIndex + 1;
@@ -257,8 +271,9 @@ class _QuranPageContentState extends State<_QuranPageContent> {
 
       try {
         final existingNotes = cubit.notesForAyah(surah, verse);
-        final existingNote =
-            existingNotes.isNotEmpty ? existingNotes.first : null;
+        final existingNote = existingNotes.isNotEmpty
+            ? existingNotes.first
+            : null;
         await AyahActionsDialog.show(
           context: context,
           surah: surah,
@@ -296,23 +311,14 @@ class _QuranPageContentState extends State<_QuranPageContent> {
                   );
                 },
           onTafsir: () {
-            AyahTafsirSheet.show(
-              context,
-              surah: surah,
-              verse: verse,
-            );
+            AyahTafsirSheet.show(context, surah: surah, verse: verse);
           },
           onTadabour: () {
-            AyahTadabourSheet.show(
-              context,
-              surah: surah,
-              verse: verse,
-            );
+            AyahTadabourSheet.show(context, surah: surah, verse: verse);
           },
           onCopy: () async {
             // The Warsh text as printed, with its reference.
-            final ayah =
-                QuranRepository.instance.warshTextOf(surah, verse);
+            final ayah = QuranRepository.instance.warshTextOf(surah, verse);
             final text =
                 '$ayah ﴿${getSurahNameArabic(surah)}: $verse﴾ — ورش عن نافع';
             await Clipboard.setData(ClipboardData(text: text));
@@ -352,100 +358,100 @@ class _QuranPageContentState extends State<_QuranPageContent> {
         Navigator.of(context).maybePop();
       },
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            isShowBottomBar = !isShowBottomBar;
-          });
-        },
-        child: Stack(
-          children: [
-            ValueListenableBuilder<Box<TasmeeErrorModel>>(
-              valueListenable: HiveHelper.errorsBox.listenable(),
-              builder: (context, box, _) {
-                return QuranPageView(
-                  pageController: controller,
-                  isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                  isTajweed: widget.isTajweedMode,
-                  pageHeaderBuilder: (context, pageIndex) {
-                    return QuranTopBarWidget(
-                      pageController: controller,
-                      pageNumber: pageIndex,
-                    );
-                  },
-                  pageFooterBuilder: (context, pageIndex) {
-                    return QuranPageFooterWidget(
-                      pageController: controller,
-                      pageNumber: pageIndex,
-                    );
-                  },
-                  onPageChanged: (page) {
-                    context.read<QuranCubit>().saveQuranLastPage(page - 1);
-                  },
-                  onLongPress: handleLongPress,
-                  onEmptyTap: () {
-                    setState(() {
-                      isShowBottomBar = !isShowBottomBar;
-                    });
-                  },
-                  onWordTap: (surah, verse, wordIndex, word) {
-                    final mistake = _tasmee.getEvaluatedWordError(
-                      surah,
-                      verse,
-                      wordIndex,
-                    );
-                    if (mistake != null) {
-                      TasmeeWordErrorDialog.showFromMistake(
-                        context,
-                        mistake: mistake,
+        onTap: _toggleChrome,
+        // keeps the page header and the player clear of the system bars
+        // while they show
+        child: SafeArea(
+          child: Stack(
+            children: [
+              ValueListenableBuilder<Box<TasmeeErrorModel>>(
+                valueListenable: HiveHelper.errorsBox.listenable(),
+                builder: (context, box, _) {
+                  return QuranPageView(
+                    pageController: controller,
+                    isDarkMode: Theme.of(context).brightness == Brightness.dark,
+                    isTajweed: widget.isTajweedMode,
+                    pageHeaderBuilder: (context, pageIndex) {
+                      return QuranTopBarWidget(
+                        pageController: controller,
+                        pageNumber: pageIndex,
                       );
-                      return;
-                    }
-                    final savedId = TasmeeWordErrorDialog.errorId(
-                      surah,
-                      verse,
-                      wordIndex,
-                    );
-                    final saved = box.get(savedId);
-                    if (saved != null) {
-                      TasmeeWordErrorDialog.showFromSaved(context, saved: saved);
-                      return;
-                    }
-                    setState(() {
-                      isShowBottomBar = !isShowBottomBar;
-                    });
-                  },
-                  highlights: highlights,
-                  wordHighlights: [
-                    ...box.values.map(
-                      (e) => WordHighlight(
-                        surah: e.surah,
-                        verseNumber: e.verse,
-                        wordIndex: e.wordIndex,
-                        backgroundColor: Color(e.color).withValues(alpha: 0.35),
+                    },
+                    pageFooterBuilder: (context, pageIndex) {
+                      return QuranPageFooterWidget(
+                        pageController: controller,
+                        pageNumber: pageIndex,
+                      );
+                    },
+                    onPageChanged: (page) {
+                      context.read<QuranCubit>().saveQuranLastPage(page - 1);
+                    },
+                    onLongPress: handleLongPress,
+                    onEmptyTap: () {
+                      _toggleChrome();
+                    },
+                    onWordTap: (surah, verse, wordIndex, word) {
+                      final mistake = _tasmee.getEvaluatedWordError(
+                        surah,
+                        verse,
+                        wordIndex,
+                      );
+                      if (mistake != null) {
+                        TasmeeWordErrorDialog.showFromMistake(
+                          context,
+                          mistake: mistake,
+                        );
+                        return;
+                      }
+                      final savedId = TasmeeWordErrorDialog.errorId(
+                        surah,
+                        verse,
+                        wordIndex,
+                      );
+                      final saved = box.get(savedId);
+                      if (saved != null) {
+                        TasmeeWordErrorDialog.showFromSaved(
+                          context,
+                          saved: saved,
+                        );
+                        return;
+                      }
+                      _toggleChrome();
+                    },
+                    highlights: highlights,
+                    wordHighlights: [
+                      ...box.values.map(
+                        (e) => WordHighlight(
+                          surah: e.surah,
+                          verseNumber: e.verse,
+                          wordIndex: e.wordIndex,
+                          backgroundColor: Color(e.color)
+                              .withValues(alpha: 0.35),
+                        ),
                       ),
-                    ),
-                    ..._tasmee.buildWordHighlightsForPage(currentPageNumber),
-                  ],
-                );
-              },
-            ),
-            if (_tasmee.isActive)
-              const Positioned(
-                bottom: 8,
-                left: 10,
-                right: 10,
-                child: TasmeeActiveBar(),
-              )
-            else if (isShowBottomBar)
-              Positioned(
-                bottom: 8,
-                left: 10,
-                right: 10,
-                child: QuranGlassesBottomBar(
-                  currentPageNumber: currentPageNumber,
-                ),
+                      ..._tasmee.buildWordHighlightsForPage(currentPageNumber),
+                    ],
+                  );
+                },
               ),
-          ],
+              if (_tasmee.isActive)
+                const Positioned(
+                  bottom: 8,
+                  left: 10,
+                  right: 10,
+                  child: TasmeeActiveBar(),
+                )
+              else if (isShowBottomBar)
+                Positioned(
+                  bottom: 8,
+                  left: 10,
+                  right: 10,
+                  child: QuranGlassesBottomBar(
+                    currentPageNumber: currentPageNumber,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
